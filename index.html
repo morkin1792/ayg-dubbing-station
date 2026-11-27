@@ -1917,6 +1917,32 @@ function shortenPauses(clips, pauses, goal, variation, draw, quiet, rate) {
   const out = cuts.reduceRight((list, [a, b]) => cutRange(list, a, b), clips);
   return {clips: out, cuts, count: cuts.length, removed: sceneLength(clips) - sceneLength(out)};
 }
+// The words heard in a scene ([text, start, end] in its seconds) from each
+// clip's own (`parts`, as heardOfScene gives them; a clip not heard adds
+// none), each kept inside its clip: words filed from an older page could
+// run past it.
+function sceneWords(parts, clips) {
+  const offsets = clipOffsets(clips);
+  return parts.flatMap((known, k) => known ? known.words.map(([text, start, end]) =>
+    [text, offsets[k] + start / 1000, offsets[k] + Math.min(end / 1000, clipLen(clips[k]))]) : []);
+}
+// A stall inside a sentence ("it helped push the game ... to its best year"): never
+// cut, only shown, since pauses between sentences are wanted. A silence
+// over MID_SENTENCE_PAUSE seconds between two heard words where the first
+// does not close a sentence or a clause (SENTENCE_BREAK). Measured on real
+// takes: over 0.6 s is about 1 inner-sentence gap in 400, and catches the
+// 0.64 s one heard as a stall. The desktop import has the same twin check.
+const MID_SENTENCE_PAUSE = 0.6;
+const SENTENCE_BREAK = /[.!?…。！？,:;，、：；]['"”’)\]»」』]*$/;
+function sentencePauses(words) {
+  const out = [];
+  for (let k = 1; k < words.length; k++) {
+    const [before, , end] = words[k - 1], [after, start] = words[k];
+    if (start - end > MID_SENTENCE_PAUSE && !SENTENCE_BREAK.test(before))
+      out.push({at: end, gap: start - end, before, after});
+  }
+  return out;
+}
 
 // ------------------------------------------------------- camera model (pure) ---
 // Video takes. A crop is [x, y, w, h] in fractions of the camera frame, so it
@@ -1983,7 +2009,10 @@ function resizeCrop([x, y, w, h], corner, dx, dy, aspect, frameW, frameH) {
 // softness further, the softness growing with the tolerance. So 0 % keys only
 // the picked colours, and a pick where the screen is lit plus one where it is
 // shaded cover an uneven screen at a low tolerance, sparing the narrator.
-const KEY_SPAN = 128, KEY_LUMA = 0.5, KEY_SOFT_MIN = 3, KEY_SOFT_SHARE = 0.25;
+// KEY_SLACK is keyed on top of any tolerance: this page and the desktop decode
+// a colour a unit or two apart, and at 0 % a room of pure black picked here as
+// #000101 stayed 21 % visible in the final cut.
+const KEY_SPAN = 128, KEY_LUMA = 0.5, KEY_SOFT_MIN = 3, KEY_SOFT_SHARE = 0.25, KEY_SLACK = 1.5;
 const chromaOf = (r, g, b) => [-0.168736 * r - 0.331264 * g + 0.5 * b,
                                0.5 * r - 0.418688 * g - 0.081312 * b];
 const lumaOf = (r, g, b) => 0.299 * r + 0.587 * g + 0.114 * b;
@@ -2006,7 +2035,7 @@ function makeKeyer(keys, tolerance) {
     const pixel = keySpace(r, g, b);
     let dist = Infinity;
     for (const key of prepared) dist = Math.min(dist, keyDistance(pixel, key));
-    return clamp((dist - lo) / ramp, 0, 1);
+    return clamp((dist - lo - KEY_SLACK) / ramp, 0, 1);
   };
 }
 // Whether the room around the narrator is one plain colour (a wall, a cloth,
@@ -4079,6 +4108,9 @@ function newState() {
     // `originalCamera` tells the narrator's own marks from the job's.
     camera: rangesOf(scene.text, scene.on_camera),
     originalCamera: scene.on_camera || [],
+    // Sentences the video pauses after (the music rises there); the pause is
+    // added later, so they are only read as a finished thought.
+    pauses: scene.pauses || [],
     lineHistory: {undo: [], redo: [], run: null, caret: -1, at: 0},   // see recordStep
     status: 'missing', ratio: 0, transcript: '', checked: false,
     partial: null,   // heard parts, null where not transcribed yet (rehydrateVerdict)
@@ -4548,9 +4580,7 @@ function plannedPauses(clips, {min, goal, vary}, words) {
 // Where the check heard words, [start, end] in scene seconds, in the clips
 // heard so far (one not checked yet adds none): no pause cut goes through them.
 async function heardSpans(clips) {
-  const offsets = clipOffsets(clips), parts = await heardOfScene(clips);
-  return parts.flatMap((known, k) => known
-    ? known.words.map(([, start, end]) => [offsets[k] + start / 1000, offsets[k] + end / 1000]) : []);
+  return sceneWords(await heardOfScene(clips), clips).map(([, start, end]) => [start, end]);
 }
 // The same for the card's suggestion, which is drawn at once: read in the
 // background (the card is drawn again when they are in), and again after
@@ -5422,8 +5452,13 @@ function buildFocus(scene) {
       h('span', {class: 'cam-hint', text: 'Select text to mark it. A mark covers whole sentences.'})));
   for (const type of ['select', 'keyup', 'mouseup', 'focus', 'blur']) ui.area.addEventListener(type, () => paintCamBar(scene));
   ui.claimNote = h('div', {class: 'claim-note'});
+  ui.pauseNote = h('div', {class: 'claim-note',
+    text: scene.pauses.length ? 'In the video, the voice stops for a moment and the music rises after: ' +
+      scene.pauses.map(q => '\u201c' + q + '\u201d').join(', ') +
+      '. Say these sentences as the end of a thought, then go straight on: ' +
+      'do not stop yourself, the silence is added later.' : ''});
   const reading = h('div', {class: 'card reading'}, h('div', {class: 'read-wrap'}, ui.marks, ui.area),
-                    ui.claimNote, ui.camBar);
+                    ui.claimNote, ui.pauseNote, ui.camBar);
 
   ui.dock = h('div', {class: 'dock'});
   buildAudio(scene);
@@ -5766,7 +5801,7 @@ function drawCheck(scene) {
   if (actions.childElementCount) body.append(actions);
   card.replaceChildren(head, body);
   ui.words = [];
-  if (analysis) { linkWords(scene, drawn, heard); flagSkippedSpeech(scene, drawn); }
+  if (analysis) { linkWords(scene, drawn, heard); flagHeardWords(scene, drawn); }
 }
 
 // ---------------------------------------------------- words ↔ audio ---
@@ -5816,31 +5851,36 @@ async function heardShare(scene) {
   }
   return [on, sceneLength(clips)];
 }
-// Heard words become clickable (play from there) and follow playback.
-// The card's warning for speech the check may have skipped (see
-// `speechAfterPause`), with that stretch to play and a fresh check of its
-// clip: a second transcript of the same audio can come back complete.
-async function flagSkippedSpeech(scene, drawn) {
+// The card's warnings drawn from the heard words' timings: speech the check
+// may have skipped (see `speechAfterPause`), with that stretch to play and
+// a fresh check of its clip (a second transcript of the same audio can come
+// back complete), and pauses inside a sentence (`sentencePauses`), only
+// once every clip is heard (a clip not heard would read as a pause).
+async function flagHeardWords(scene, drawn) {
   const parts = await heardOfScene(scene.clips);
   if (drawn !== ui.checkDrawn) return;   // the card was redrawn meanwhile
-  const {voice} = soundOf(scene.clips);
-  const offsets = clipOffsets(scene.clips), body = ui.check.querySelector('.card-body');
-  parts.forEach((known, k) => {
-    for (const [, start, end] of known ? known.words : []) {
-      // Within its own clip: words filed from an older page could run past it.
-      const a = offsets[k] + start / 1000, b = offsets[k] + Math.min(end / 1000, clipLen(scene.clips[k]));
-      if (b - a < SKIP_WORD || !speechAfterPause(voice, PEAK_RATE, a, b)) continue;
-      body.insertBefore(h('div', {class: 'suggest'}, icon('warn', 'sm'),
-        h('span', {class: 'said'}, 'The check may have skipped speech at ', h('b', {text: preciseClock(a)}),
-          ': one heard word lasts ' + (b - a).toFixed(1) + ' s, with a pause and more speech inside it. ' +
-          'A repeat can hide there.'),
-        h('button', {class: 'btn sm', onclick: () => { scene.view.sel = null; playScene(scene, a, b); }},
-          icon('play', 'sm'), 'Play'),
-        h('button', {class: 'btn sm', onclick: () => checkScene(scene, true)},
-          icon('listen', 'sm'), 'Check it again')), body.querySelector('.diff'));
-    }
-  });
+  const {voice} = soundOf(scene.clips), words = sceneWords(parts, scene.clips);
+  const body = ui.check.querySelector('.card-body'), diff = body.querySelector('.diff');
+  const play = (a, b) => h('button', {class: 'btn sm', onclick: () => { scene.view.sel = null; playScene(scene, a, b); }},
+    icon('play', 'sm'), 'Play');
+  for (const [, a, b] of words) {
+    if (b - a < SKIP_WORD || !speechAfterPause(voice, PEAK_RATE, a, b)) continue;
+    body.insertBefore(h('div', {class: 'suggest'}, icon('warn', 'sm'),
+      h('span', {class: 'said'}, 'The check may have skipped speech at ', h('b', {text: preciseClock(a)}),
+        ': one heard word lasts ' + (b - a).toFixed(1) + ' s, with a pause and more speech inside it. ' +
+        'A repeat can hide there.'),
+      play(a, b),
+      h('button', {class: 'btn sm', onclick: () => checkScene(scene, true)},
+        icon('listen', 'sm'), 'Check it again')), diff);
+  }
+  if (parts.includes(undefined)) return;
+  for (const {at, gap, before, after} of sentencePauses(words))
+    body.insertBefore(h('div', {class: 'suggest'}, icon('warn', 'sm'),
+      h('span', {class: 'said'}, 'A ' + gap.toFixed(1) + ' s pause inside a sentence at ', h('b', {text: preciseClock(at)}),
+        ' ("' + before + '" … "' + after + '"). Fine if you meant it; if not, cut it or record the sentence again.'),
+      play(Math.max(0, at - 1.5), at + gap + 1.5)), diff);
 }
+// Heard words become clickable (play from there) and follow playback.
 async function linkWords(scene, drawn, heard) {
   const times = await heardTimings(scene, heard);
   if (!times || drawn !== ui.checkDrawn) return;   // the card was redrawn meanwhile
