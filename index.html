@@ -1943,6 +1943,16 @@ function sentencePauses(words) {
   }
   return out;
 }
+// Words of the line it calls unheard, or a pause inside a sentence: what a
+// verdict worked out from earlier hearings (after a cut, on a reopened draft)
+// must not hand over untested. Reusing those hearings can lose words at a
+// clip's edge, and each lost word reads as missing with a pause around it:
+// five such phrases in one real job were all said, and a check of the
+// final clips heard every one.
+function claimsTrouble(text, transcript, words) {
+  return analyzeScene(text, transcript).ops.some(op => op.kind === 'del' && !op.paired) ||
+         sentencePauses(words).length > 0;
+}
 
 // ------------------------------------------------------- camera model (pure) ---
 // Video takes. A crop is [x, y, w, h] in fractions of the camera frame, so it
@@ -4861,6 +4871,36 @@ async function renderScene(clips) {
   return new Blob([data], {type: 'audio/flac'});
 }
 
+// Before a final export: a scene whose verdict no check of its exact clips
+// backs (no hearing under its `sceneKey`) and that claims trouble is checked
+// for real, once. An override is the narrator's call and stays. A check that
+// fails keeps the verdict as it was. True when a real check turned a done
+// scene into one that is not: the export stops so the narrator sees it.
+async function recheckWorkedOut(included) {
+  try { sttKey(); } catch (error) { return false; }
+  let turned = false;
+  for (const i of included) {
+    for (const scene of state[i]) {
+      if (!scene.clips.length || !scene.transcript || scene.status === 'override') continue;
+      if (await cacheGet(sceneKey(scene.clips)) !== undefined) continue;
+      const parts = await heardOfScene(scene.clips);
+      if (parts.includes(undefined) ||
+          !claimsTrouble(scene.text, scene.transcript, sceneWords(parts, scene.clips))) continue;
+      const before = {status: scene.status, transcript: scene.transcript, ratio: scene.ratio};
+      const wasDone = isDone(scene);
+      saveProgress('Checking ' + theCard(scene) + ' on its final clips…');
+      await checkScene(scene);
+      if (scene.status === 'unchecked') {
+        Object.assign(scene, before);
+        drawScene(scene);
+      } else if (wasDone && !isDone(scene)) {
+        turned = true;
+      }
+    }
+  }
+  return turned;
+}
+
 async function checkAll() {
   try { sttKey(); } catch (error) { say(error); return; }
   // Exactly "press Check on every scene that has audio" — including the ones
@@ -5067,6 +5107,11 @@ async function writeZip(draft, filename) {
       handle = null;   // no picker permission, fall back to a download
     }
   }
+  if (!draft && await recheckWorkedOut(exportedItems(state, false))) {
+    banner('A check of the final clips found something the earlier verdict missed. ' +
+           'Look at the scenes no longer green, then export again.');
+    return false;
+  }
   saveProgress('Getting the files ready…');
   if (mode === 'video') return writeVideoZip(draft, filename, handle);
   const included = exportedItems(state, draft);
@@ -5124,8 +5169,8 @@ async function heardWordsOf(scene) {
   const parts = await heardOfScene(scene.clips);
   return parts.includes(undefined) ? null : parts.map(known => known.words);
 }
-// A final export cuts each take to the seconds its clips use (user,
-// 2026-10-17: whole takes made a 38-take zip a quarter bigger than needed).
+// A final export cuts each take to the seconds its clips use (whole takes
+// made a 38-take zip a quarter bigger than needed).
 // Only then, never while editing: the page's clips stay windows over
 // immutable takes, and a draft ships them whole. A stream copy, never a
 // re-encode: the picture starts at the keyframe at or before the first used
