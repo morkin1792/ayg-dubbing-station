@@ -43,6 +43,7 @@ try {
   /* Passages said on camera */
   --cam: #8b5cf6; --cam-soft: rgba(139,92,246,.20);
   --claim: rgba(245,158,11,.38);   /* strong claims: an amber highlighter */
+  --pause: #e11d74; --pause-soft: rgba(225,29,116,.16);   /* where the video pauses */
   --sel: rgba(47,111,237,.20); --playhead: #10141b;
   --shadow: 0 1px 2px rgba(15,23,42,.05), 0 2px 6px rgba(15,23,42,.06);
   --shadow-lg: 0 18px 48px rgba(15,23,42,.18);
@@ -67,6 +68,7 @@ try {
     --take-0: #34d3bf; --take-1: #a3e635; --take-2: #4ade80;
     --cam: #b197fc; --cam-soft: rgba(177,151,252,.24);
   --claim: rgba(246,189,59,.30);
+  --pause: #f472b6; --pause-soft: rgba(244,114,182,.22);
     --sel: rgba(93,151,255,.24); --playhead: #f3f6fa;
     --shadow: 0 1px 2px rgba(0,0,0,.35), 0 2px 8px rgba(0,0,0,.25);
     --shadow-lg: 0 18px 48px rgba(0,0,0,.55);
@@ -86,6 +88,7 @@ try {
   --take-0: #34d3bf; --take-1: #a3e635; --take-2: #4ade80;
   --cam: #b197fc; --cam-soft: rgba(177,151,252,.24);
   --claim: rgba(246,189,59,.30);
+  --pause: #f472b6; --pause-soft: rgba(244,114,182,.22);
   --sel: rgba(93,151,255,.24); --playhead: #f3f6fa;
   --shadow: 0 1px 2px rgba(0,0,0,.35), 0 2px 8px rgba(0,0,0,.25);
   --shadow-lg: 0 18px 48px rgba(0,0,0,.55);
@@ -153,8 +156,10 @@ kbd { font: 600 11px/1 var(--mono); padding: 3px 6px; border-radius: 5px; border
 .ring .track { stroke: var(--line); }
 .ring .fill { stroke: var(--ok); stroke-linecap: round; transition: stroke-dashoffset .4s ease; }
 .ring span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 10.5px; font-weight: 700; }
-.progress-label { font-size: 12.5px; color: var(--text-2); white-space: nowrap; margin-right: 6px; }
-.progress-label b { color: var(--text); }
+/* What acts on the whole job: how far it is, Check all, Save draft, Export. */
+.job-actions { display: flex; align-items: center; gap: 6px; margin: 0 6px; }
+.job-actions .status { font-size: 12.5px; color: var(--text-2); max-width: 260px; white-space: nowrap;
+                       overflow: hidden; text-overflow: ellipsis; }
 .menu { position: relative; }
 .menu-list { position: absolute; right: 0; top: 42px; min-width: 220px; background: var(--panel); border: 1px solid var(--line);
              border-radius: var(--radius); box-shadow: var(--shadow-lg); padding: 6px; z-index: 40; }
@@ -174,7 +179,7 @@ kbd { font: 600 11px/1 var(--mono); padding: 3px 6px; border-radius: 5px; border
 .banner .msg a { color: var(--accent); }
 .banner svg.i { color: var(--bad); margin-top: 1px; }
 .banner button { border: 0; background: none; color: var(--text-3); cursor: pointer; padding: 0 2px; }
-.toasts { position: fixed; right: 18px; bottom: 90px; z-index: 30; display: flex; flex-direction: column;
+.toasts { position: fixed; right: 18px; bottom: 76px; z-index: 30; display: flex; flex-direction: column;
           gap: 8px; align-items: flex-end; max-width: min(420px, calc(100vw - 36px)); }
 .toast { display: flex; gap: 10px; align-items: flex-start; padding: 11px 14px; border-radius: var(--radius-sm);
          background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--ok);
@@ -241,7 +246,7 @@ kbd { font: 600 11px/1 var(--mono); padding: 3px 6px; border-radius: 5px; border
 .input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
 
 /* ── Workspace ─────────────────────────────────────────────────────────── */
-.workspace { --rail-w: 300px; position: fixed; inset: 58px 0 68px 0; display: grid;
+.workspace { --rail-w: 300px; position: fixed; inset: 58px 0 0 0; display: grid;
              grid-template-columns: var(--rail-w) 1fr; transition: grid-template-columns .2s ease; }
 .rail { background: var(--panel); border-right: 1px solid var(--line); overflow: hidden auto; min-width: 0;
         padding: 10px 10px 24px; }
@@ -290,8 +295,9 @@ kbd { font: 600 11px/1 var(--mono); padding: 3px 6px; border-radius: 5px; border
 /* The side space is 40% of what a fixed 980 px column with 34 px padding
    left, at any width: 60% of the width plus a constant. The dock's version
    adds its own padding (border-box), so both columns line up. */
-.focus-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 26px 14px 40px; scroll-behavior: smooth; }
-.focus-inner { max-width: calc(60% + 409px); margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.focus-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 0 14px 40px; scroll-behavior: smooth;
+                scroll-padding-top: 58px; }   /* the caret never goes under the edit bar */
+.focus-inner { max-width: calc(60% + 409px); margin: 0 auto; padding-top: 26px; display: flex; flex-direction: column; gap: 18px; }
 .scene-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--text-3); }
 .scene-title { font-size: 22px; font-weight: 700; letter-spacing: -.015em; margin: 2px 0 0; }
@@ -319,33 +325,45 @@ kbd { font: 600 11px/1 var(--mono); padding: 3px 6px; border-radius: 5px; border
 
 /* The line IS the reading script: big, airy, readable from across a desk. */
 /* Passages said on camera are marked in it: a copy of the text with the same
-   box, font and wrapping sits behind the transparent textarea. */
+   box, font and wrapping sits behind the textarea and draws its words, so a
+   pause's ¶ can be pink; the textarea itself keeps only the caret and the
+   selection, its letters transparent. */
 .reading textarea, .read-marks { font: 400 var(--read-size)/1.62 var(--read); padding: 22px 26px 26px;
                                  letter-spacing: .005em; white-space: pre-wrap; overflow-wrap: break-word; }
 .reading textarea { position: relative; display: block; width: 100%; border: 0; resize: none; background: transparent;
-                    outline: none; color: var(--text); min-height: 140px; overflow: hidden; }
+                    outline: none; color: transparent; caret-color: var(--text); min-height: 140px;
+                    overflow: hidden; }
+.reading textarea::selection { color: transparent; background: color-mix(in srgb, var(--accent) 28%, transparent); }
 .reading textarea::placeholder { color: var(--text-3); }
 .head-tools { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .invisible { visibility: hidden; }
 .reading:focus-within { box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow); border-color: var(--accent); }
 .read-wrap { position: relative; }
-.read-marks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: transparent; }
+.read-marks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: var(--text); }
 mark.cam { color: inherit; background: none; border-radius: 3px; }
-.read-marks mark.cam { color: transparent; }
 mark.cam.big { background: var(--cam-soft); box-shadow: 0 0 0 2px var(--cam-soft); }
 mark.cam.small { text-decoration: underline dashed var(--cam) 2px; text-underline-offset: .22em; }
 .cam-bar { border-top: 1px solid var(--line); padding: 10px 16px 12px; display: grid; gap: 8px; }
 .cam-status { font-size: 13px; color: var(--text-2); min-height: 1.4em; }
 .cam-warn { font-size: 13px; color: var(--warn); display: grid; gap: 4px; }
 .cam-warn:empty { display: none; }
-.cam-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* The marks' buttons, over the text and always on screen with it. */
+.edit-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap;
+            padding: 8px 16px; background: var(--panel); border-bottom: 1px solid var(--line);
+            border-radius: var(--radius) var(--radius) 0 0; }
+.edit-bar > div { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-3); }
 .cam-btn.on { border-color: var(--cam); box-shadow: 0 0 0 2px var(--cam-soft); }
 .cam-hint { font-size: 12.5px; color: var(--text-3); }
 /* A strong claim: highlighted in amber, the whole word, "worth a second look". Not a
    red underline, which reads as a misspelt word. */
-.read-marks mark.claim { color: transparent; border-radius: 3px; background: var(--claim);
+.read-marks mark.claim { color: inherit; border-radius: 3px; background: var(--claim);
                          box-shadow: 0 0 0 2px var(--claim); }
 .claim-note { font-size: 13px; color: var(--text-2); padding: 0 26px 14px; }
+/* Where the video pauses: a ¶ in the text, pink on its soft tint (nothing
+   that changes its width: the textarea's own ¶ must sit at the same place).
+   One at the scene's end is faded: the scene's end pauses anyway. */
+.pause-mark { color: var(--pause); background: var(--pause-soft); border-radius: 3px; }
+.pause-mark.idle { opacity: .45; }
 .claim-note:empty { display: none; }
 
 /* The docked player: bar + timeline, pinned under the scrolling page */
@@ -354,7 +372,7 @@ mark.cam.small { text-decoration: underline dashed var(--cam) 2px; text-underlin
 .dock-fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .2s ease; }
 .dock-fold > div { min-height: 0; overflow: hidden; }
 .dock.folded .dock-fold { grid-template-rows: 0fr; }
-.dock.folded .dock-bar { padding-bottom: 0; }
+.dock.folded .dock-bar, .dock-bar.bare { padding-bottom: 0; }
 .dock-inner { max-width: calc(60% + 420px); margin: 0 auto; padding: 8px 14px 12px; }
 .dock-bar { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; padding-bottom: 8px; }
 .dock-bar .tsep { width: 1px; height: 22px; background: var(--line); margin: 0 6px; }
@@ -367,9 +385,8 @@ mark.cam.small { text-decoration: underline dashed var(--cam) 2px; text-underlin
 .tl-wrap { position: relative; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
 .tl-scroll { overflow-x: auto; overflow-y: hidden; position: relative; }
 .tl-canvas { position: sticky; left: 0; display: block; height: 120px; touch-action: none; }
-.tl-empty { padding: 14px; text-align: center; color: var(--text-2); font-size: 13.5px;
-            border: 1px dashed var(--line-2); border-radius: var(--radius-sm); }
-.dropping .tl-empty, .dropping .tl-scroll { background: var(--accent-soft); }
+.tl-empty { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 10px; text-align: center; color: var(--text-2); font-size: 13px; }
+.dropping .dock, .dropping .tl-scroll { background: var(--accent-soft); }
 
 /* Recorder, at the head of the dock */
 .rec { display: flex; align-items: center; gap: 10px; min-width: 190px; }
@@ -453,12 +470,6 @@ mark.cam.small { text-decoration: underline dashed var(--cam) 2px; text-underlin
 .empty-check { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .empty-check .what { flex: 1; min-width: 220px; color: var(--text-2); }
 .empty-check .what b { display: block; color: var(--text); font-size: 15px; }
-
-/* Bottom bar */
-.bottombar { position: fixed; inset: auto 0 0 0; height: 68px; z-index: 20; display: flex; align-items: center; gap: 10px;
-             padding: 0 16px; background: var(--panel); border-top: 1px solid var(--line); }
-.bottombar .status { flex: 1; min-width: 0; color: var(--text-2); font-size: 13px; white-space: nowrap; overflow: hidden;
-                     text-overflow: ellipsis; text-align: center; }
 
 /* Drawer + modal */
 .scrim { position: fixed; inset: 0; background: rgba(8,12,20,.45); z-index: 45; animation: fade .15s ease; }
@@ -549,25 +560,32 @@ input[type=range] { accent-color: var(--accent); width: 100%; }
 .cam-float.folded .cam-fold { position: static; box-shadow: var(--shadow-lg); }
 .keys .k { display: flex; gap: 4px; justify-content: flex-end; }
 
+/* The top bar gives way to the video's name: first the items (the scene list
+   has them), then the words on the buttons. The player's bar stays one line
+   the same way. */
+@media (max-width: 1500px) { .crumbs .chip:not(.locale), .dock .label, .dock .kbd-hint { display: none; } }
+@media (max-width: 1300px) { .job-actions .label, .dock-info { display: none; } }
 /* Responsive: the rail becomes a slide-over under 900px. */
 @media (max-width: 900px) {
   .workspace { grid-template-columns: 1fr; }
   .rail-tab { display: none; }
-  .rail { position: fixed; top: 58px; bottom: 68px; left: 0; width: min(320px, 88vw); z-index: 25;
+  .rail { position: fixed; top: 58px; bottom: 0; left: 0; width: min(320px, 88vw); z-index: 25;
           transform: translateX(-102%); transition: transform .2s ease; box-shadow: var(--shadow-lg); }
   .rail.open { transform: none; }
   #railToggle { display: inline-flex; }
-  .focus-scroll { padding: 18px 6px 30px; }
+  .focus-scroll { padding: 0 6px 30px; }
+  .focus-inner { padding-top: 18px; }
   .dock-inner { padding: 8px 6px 10px; }
-  .dock-info { display: none; }
-  .progress-label, .crumbs .chip:not(.locale) { display: none; }
-  .bottombar .status { display: none; }
+  .job-actions .status { display: none; }
+  .tl-empty { visibility: hidden; }
   .btn .kbd-hint { display: none; }
 }
 @media (max-width: 600px) {
-  .bottombar .btn .label, .dock .btn .label { display: none; }
-  .bottombar .btn { padding: 0 11px; }
-  .brand .word { display: none; }
+  /* The scene list names the video, there is no keyboard, and the mode, the
+     theme and the recording settings are all behind the top gear. */
+  .brand:has(+ .crumbs:not(:empty)), .crumbs, #keysBtn, #themeBtn, #modeTop, .dock-bar .btn.icon:last-child { display: none; }
+  .topbar { justify-content: flex-end; }
+  #railToggle { margin-right: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
@@ -580,10 +598,16 @@ input[type=range] { accent-color: var(--accent); width: 100%; }
   <div class="brand"><span class="logo" id="brandLogo"></span><span class="word">Dubbing Station</span></div>
   <div class="crumbs" id="crumbs"></div>
   <div class="top-actions">
-    <span class="progress-label hidden" id="progressLabel"></span>
-    <div class="ring hidden" id="ring" title="Scenes ready to export">
-      <svg viewBox="0 0 38 38"><circle class="track" cx="19" cy="19" r="15"/><circle class="fill" id="ringFill" cx="19" cy="19" r="15" stroke-dasharray="94.25" stroke-dashoffset="94.25"/></svg>
-      <span id="ringText"></span>
+    <div class="job-actions hidden" id="jobActions">
+      <span class="status" id="status"></span>
+      <div class="ring" id="ring">
+        <svg viewBox="0 0 38 38"><circle class="track" cx="19" cy="19" r="15"/><circle class="fill" id="ringFill" cx="19" cy="19" r="15" stroke-dasharray="94.25" stroke-dashoffset="94.25"/></svg>
+        <span id="ringText"></span>
+      </div>
+      <button class="btn sm" id="checkAllBtn" title="Check every scene that has audio"></button>
+      <button class="btn sm hidden" id="shrinkBtn" title="Keep only the sound of the attached videos"></button>
+      <button class="btn sm" id="saveDraftBtn" title="Save a draft to continue later"></button>
+      <button class="btn sm primary" id="exportBtn" title="Export completed zip" disabled></button>
     </div>
     <div class="seg mode-seg hidden" id="modeTop" data-mode-seg role="radiogroup" aria-label="Recording mode">
       <button type="button" data-mode="audio" role="radio">Audio only</button>
@@ -683,16 +707,6 @@ input[type=range] { accent-color: var(--accent); width: 100%; }
   <main class="focus" id="focus"></main>
 </div>
 
-<footer class="bottombar hidden" id="bar">
-  <button class="btn" id="prevBtn" title="Previous scene (K)"></button>
-  <button class="btn" id="nextBtn" title="Next scene (J)"></button>
-  <div class="status" id="status"></div>
-  <button class="btn" id="checkAllBtn"></button>
-  <button class="btn hidden" id="shrinkBtn"></button>
-  <button class="btn" id="saveDraftBtn"></button>
-  <button class="btn primary" id="exportBtn" disabled></button>
-</footer>
-
 <div id="settingsLayer" hidden>
   <div class="scrim" data-close></div>
   <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
@@ -718,6 +732,13 @@ input[type=range] { accent-color: var(--accent); width: 100%; }
           <label class="switch"><input type="checkbox" id="optLimiter"><span class="knob"></span></label></div>
         <div class="set-row"><div class="lbl"><b>Count-in</b><span>3, 2, 1 before a take starts</span></div>
           <label class="switch"><input type="checkbox" id="optCountIn"><span class="knob"></span></label></div>
+      </div>
+      <div class="set-group">
+        <h4>Recording mode</h4>
+        <div class="seg mode-seg" data-mode-seg role="radiogroup" aria-label="Recording mode">
+          <button type="button" data-mode="audio" role="radio">Audio only</button>
+          <button type="button" data-mode="video" role="radio">Video</button>
+        </div>
       </div>
       <div class="set-group">
         <h4>Camera</h4>
@@ -875,6 +896,9 @@ const MEDIA_EXT = ['.mp3','.wav','.ogg','.m4a','.aac','.flac','.opus','.wma','.a
 
 const $ = id => document.getElementById(id);
 let job = null;       // the loaded dubbing-job/3
+// The job's language is written without spaces: its lines are compared,
+// joined and edited letter by letter.
+const jobCharBased = () => isCharBased(job.locale);
 let state = [];       // state[itemIdx][n] = scene state, same order as job.items[i].scenes
 let current = null;   // the scene on screen
 
@@ -1085,17 +1109,57 @@ function cssVar(name) {
 const STT_OK = 0.65, CHUNK_FLOOR = 0.40, SIMILAR_ENOUGH = 0.90, MISSING_CHUNK = 0.10,
       EXTRA_HEARD = 0.10;
 
+// The languages written without spaces between words, the desktop's one list
+// (`language._UNSPACED`). Their lines are compared letter by letter
+// (`charBased`): split by spaces a Japanese clause was one word, and one
+// word heard another way failed the whole clause. Letters need no splitter,
+// so they work with whatever words the speech service returns.
+const UNSPACED = ['ja', 'zh', 'th', 'lo', 'km', 'my', 'bo', 'dz'];
+// The bare language code of a locale, `pt-BR` or `pt_br` → `pt` (the
+// desktop's `language_code`).
+const languageCode = locale => (locale || '').trim().toLowerCase().split(/[-_]/)[0];
+const isCharBased = locale => UNSPACED.includes(languageCode(locale));
+
+// A word: letters, digits, their marks (a Thai vowel or tone, a Hindi vowel
+// sign: a break there cut "สวัสดี" into pieces) and apostrophes (’/ʼ: curly
+// ones — LLM scripts and iOS/macOS smart punctuation both produce them;
+// dropping them split "Don’t" into "Don t"). A letter: one letter or digit
+// with its marks, the word of a language written without spaces.
+const WORD = /[\p{L}\p{M}\p{N}'’ʼ]+/gu, LETTER = /[\p{L}\p{N}]\p{M}*/gu;
 // All words, punctuation dropped, case kept for display (compares are
 // case-insensitive) — one-letter words included, the diff shows everything.
-function words(text) {
-  // ’/ʼ: curly apostrophes — LLM scripts and iOS/macOS smart
-  // punctuation both produce them; dropping them split "Don’t" into "Don t".
-  // NFKC, not NFKD: decomposing would turn an accent into its own combining
-  // mark, which is not \p{L} and would shred "ação" into "ac a o" — both in
-  // the diff shown and in the text a rewrite stores.
-  return text.normalize('NFKC').replace(/[^\p{L}\p{N}\s'’ʼ]/gu, ' ')
-    .split(/\s+/).filter(Boolean);
+// {word, starts}: `starts` tells a word that begins a run between spaces
+// (every word, unless `charBased`). NFKC, not NFKD: decomposing would turn
+// an accent into its own combining mark and shred "ação" — both in the diff
+// shown and in the text a rewrite stores.
+function words(text, charBased) {
+  const normalized = text.normalize('NFKC');
+  let last = 0;
+  return [...normalized.matchAll(charBased ? LETTER : WORD)].map(m => {
+    const starts = !charBased || !last || /\s/.test(normalized.slice(last, m.index));
+    last = m.index + m[0].length;
+    return {word: m[0], starts};
+  });
 }
+// Kana, kanji and the punctuation written with them (the desktop's
+// `utils._is_cjk`).
+const CJK = /[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\u3000-\u303f\uff00-\uffef]/u;
+// The space a word (`next`, a token or an op) takes after text ending in
+// `last`, where it starts a run between spaces (the desktop's
+// `utils.word_gap`): none between kana or kanji, nor after a mark that opens
+// what follows; beside anything else, none in a language written without
+// spaces and one elsewhere (a Portuguese "o 浅草寺 agora" keeps its spaces).
+const OPENS = /[「『（(［[«“‘¿¡]/;
+function spaceBefore(last, next, charBased) {
+  if (!last || !next.starts) return '';
+  const a = last.slice(-1), b = next.display[0], cjkA = CJK.test(a), cjkB = CJK.test(b);
+  if (cjkA && cjkB) return '';
+  if (cjkA || cjkB) return charBased || OPENS.test(a) ? '' : ' ';
+  return ' ';
+}
+// Words ({display, starts}) back into text.
+const joinDisplays = (list, charBased) => list.reduce((out, tok) =>
+  tok.display ? out + spaceBefore(out, tok, charBased) + tok.display : out, '');
 
 // "They're" and "they are" must count as the same words: the narrator reads
 // naturally and the STT expands or contracts at will. Expansion runs on
@@ -1118,12 +1182,15 @@ function expandWord(word) {
 }
 
 // Token stream where a contraction becomes its expanded words but keeps ONE
-// display form: [{display: "They're", canon: 'they'}, {display: '', canon: 'are'}]
-function tokenStream(text) {
+// display form: [{display: "They're", canon: 'they', starts: true},
+//                {display: '', canon: 'are', starts: false}]
+// A letter of a language written without spaces keeps its marks: they are
+// not accents there but the word (ですか / ですが, a Thai tone).
+function tokenStream(text, charBased) {
   const out = [];
-  for (const word of words(text))
-    expandWord(word).forEach((canon, k) =>
-      out.push({display: k === 0 ? word : '', canon}));
+  for (const {word, starts} of words(text, charBased))
+    (charBased ? [word.toLowerCase()] : expandWord(word)).forEach((canon, k) =>
+      out.push({display: k === 0 ? word : '', canon, starts: k === 0 && starts}));
   return out;
 }
 
@@ -1131,13 +1198,13 @@ function tokenStream(text) {
 // parts where null is audio not transcribed yet. Such a part is ONE token
 // that matches nothing ('?' can never be in a word's canon), so the line's
 // words it probably covers land in its change block and read as unknown.
-function heardStream(heard) {
-  if (typeof heard === 'string') return tokenStream(heard);
-  return heard.flatMap(part => part === null ? [{display: '?', canon: '?', unknown: true}]
-                                             : tokenStream(part));
+function heardStream(heard, charBased) {
+  if (typeof heard === 'string') return tokenStream(heard, charBased);
+  return heard.flatMap(part => part === null ? [{display: '?', canon: '?', starts: true, unknown: true}]
+                                             : tokenStream(part, charBased));
 }
 
-// ops: {kind: 'eq'|'del'|'ins', display, nScript, paired} — del carries the
+// ops: {kind: 'eq'|'del'|'ins', display, nScript, starts, paired} — del carries the
 // script's wording, ins what was heard instead; a del in a change block with
 // no ins at all is UNPAIRED: text that was never heard, not reworded.
 // A change block also re-welds compounds: script "graybox" heard as
@@ -1147,8 +1214,8 @@ function heardStream(heard) {
 // It is page-only; the desktop side has no use for it. So is `unknown`: the
 // not-transcribed part itself, and the line's words in its change block
 // (the ones it probably covers). Heard words in that block stay heard words.
-function diffOps(text, transcript) {
-  const a = tokenStream(text), b = heardStream(transcript);
+function diffOps(text, transcript, charBased) {
+  const a = tokenStream(text, charBased), b = heardStream(transcript, charBased);
   b.forEach((tok, k) => { tok.at = k; });
   const rows = a.length, cols = b.length;
   const lcs = Array.from({length: rows + 1}, () => new Uint16Array(cols + 1));
@@ -1176,26 +1243,27 @@ function diffOps(text, transcript) {
     while (dels.length && inss.length) {
       if (inss.length > 1 && dels[0].canon === inss[0].canon + inss[1].canon) {
         const heard = [inss[0].display, inss[1].display].filter(Boolean).join(' ');
-        ops.push({kind: 'eq', display: dels[0].display, heard, nScript: 1, at: inss[0].at});
+        ops.push({kind: 'eq', display: dels[0].display, heard, nScript: 1, starts: dels[0].starts, at: inss[0].at});
         dels.shift(); inss.shift(); inss.shift();
       } else if (dels.length > 1 && dels[0].canon + dels[1].canon === inss[0].canon) {
         const display = [dels[0].display, dels[1].display].filter(Boolean).join(' ');
-        ops.push({kind: 'eq', display, heard: inss[0].display, nScript: 2, at: inss[0].at});
+        ops.push({kind: 'eq', display, heard: inss[0].display, nScript: 2, starts: dels[0].starts, at: inss[0].at});
         dels.shift(); dels.shift(); inss.shift();
       } else break;
     }
     const paired = inss.length > 0;
     const unknown = inss.some(tok => tok.unknown);
     for (const tok of dels)
-      ops.push({kind: 'del', display: tok.display, nScript: 1, paired, unknown});
+      ops.push({kind: 'del', display: tok.display, nScript: 1, starts: tok.starts, paired, unknown});
     for (const tok of inss)
-      ops.push({kind: 'ins', display: tok.display, nScript: 0, at: tok.at, unknown: !!tok.unknown});
+      ops.push({kind: 'ins', display: tok.display, nScript: 0, starts: tok.starts, at: tok.at,
+                unknown: !!tok.unknown});
     block = null;
   };
   for (const {kind, tok, heard, at} of raw) {
     if (kind === 'eq') {
       flush();
-      ops.push({kind: 'eq', display: tok.display, heard, nScript: 1, at});
+      ops.push({kind: 'eq', display: tok.display, heard, nScript: 1, starts: tok.starts, at});
     } else {
       block = block || {dels: [], inss: []};
       block[kind === 'del' ? 'dels' : 'inss'].push(tok);
@@ -1214,7 +1282,7 @@ function diffOps(text, transcript) {
     if (op.display) cover = op.kind;
     else if (op.kind === 'eq' && op.heard && cover === 'del') {
       op.display = op.heard;
-      op.phantom = true;
+      op.starts = op.phantom = true;
     }
   }
   return ops;
@@ -1241,9 +1309,9 @@ function extraWords(ops) {
 }
 
 // The ratio is matched words over the line's words PLUS the extra heard
-// ones, so audio beyond the line lowers it too.
-function analyzeScene(text, transcript) {
-  const ops = diffOps(text, transcript);
+// ones, so audio beyond the line lowers it too (letters, when `charBased`).
+function analyzeScene(text, transcript, charBased) {
+  const ops = diffOps(text, transcript, charBased);
   const scriptOps = ops.filter(op => op.kind !== 'ins');
   const total = scriptOps.reduce((sum, op) => sum + op.nScript, 0);
   const matched = ops.filter(op => op.kind === 'eq')
@@ -1274,43 +1342,78 @@ function analyzeScene(text, transcript) {
 // cutting it only lowers the score: never a retake. Everything before the
 // last good attempt is cut, so that attempt plays whole, with no splice
 // inside it. Indices are into tokenStream(transcript), the diff's `at`,
-// sorted, never overlapping.
+// sorted, never overlapping. A cut starts and ends on a heard word, never
+// inside one (letter by letter, a word's letters share its timing).
 //
 // Candidates: the heard word at `to` restarts the one at `from` (same word),
 // and the span or its repeat right after it holds an extra word. Best cut
 // wins (ties: the longer one, which keeps the whole last attempt), then its
 // end is pulled back while that scores better, for a retake that starts one
 // word earlier than the failed attempt did (it adds back a skipped word).
-// Greedy: best cut, re-score, again.
-const RETAKE_MAX = 30;   // heard words in one abandoned stretch, at most
-function findRetakes(text, transcript) {
-  let toks = tokenStream(transcript).map((tok, k) => ({...tok, k}));
+// Greedy: best cut, re-score, again. Letter by letter a scene has thousands
+// of candidates, so they are tried from the highest score each could reach
+// (`cutCeiling`) until none left could win.
+// Heard words (letters, when `charBased`) in one abandoned stretch, at most:
+// about 12 s at the desktop's default paces (2.5 words, 5 letters a second).
+const RETAKE_MAX = 30, RETAKE_MAX_LETTERS = 60;
+// The highest `analyzeScene` ratio the letters `toks` can reach once [p, q)
+// is cut: the line's letters matched before the cut plus those matched after
+// it, at the best split of the line, over the longer of the two sides (what
+// is heard beyond the line counts as extra). Letters only: words can also
+// match as compounds, which this does not see.
+function cutCeiling(text, toks) {
+  const a = tokenStream(text, true), rows = a.length, cols = toks.length;
+  const table = () => Array.from({length: rows + 1}, () => new Uint16Array(cols + 1));
+  const head = table(), tail = table();
+  for (let i = 1; i <= rows; i++)
+    for (let j = 1; j <= cols; j++)
+      head[i][j] = a[i - 1].canon === toks[j - 1].canon ? head[i - 1][j - 1] + 1
+                                                        : Math.max(head[i - 1][j], head[i][j - 1]);
+  for (let i = rows - 1; i >= 0; i--)
+    for (let j = cols - 1; j >= 0; j--)
+      tail[i][j] = a[i].canon === toks[j].canon ? tail[i + 1][j + 1] + 1
+                                                : Math.max(tail[i + 1][j], tail[i][j + 1]);
+  return (p, q) => {
+    let matched = 0;
+    for (let i = 0; i <= rows; i++) matched = Math.max(matched, head[i][p] + tail[i][q]);
+    return matched / Math.max(rows, cols - (q - p), 1);
+  };
+}
+function findRetakes(text, transcript, charBased) {
+  let toks = tokenStream(transcript, charBased).map((tok, k) => ({...tok, k}));
   const join = list => list.map(tok => tok.display).join(' ');
+  const longest = charBased ? RETAKE_MAX_LETTERS : RETAKE_MAX;
   const cuts = [];
   for (;;) {
-    const base = analyzeScene(text, join(toks));
+    const base = analyzeScene(text, join(toks), charBased);
     if (!base.extra) break;   // nothing heard beyond the line: nothing to cut
     const extraAt = new Set(base.ops.filter(op => op.kind === 'ins').map(op => op.at));
     const score = (p, q) => {
-      const s = analyzeScene(text, join([...toks.slice(0, p), ...toks.slice(q)]));
+      const s = analyzeScene(text, join([...toks.slice(0, p), ...toks.slice(q)]), charBased);
       return s.extra < base.extra && s.ratio > base.ratio ? s.ratio : null;
     };
-    let best = null;
+    const ceiling = charBased ? cutCeiling(text, toks) : () => 1;
+    const candidates = [];
     for (let p = 0; p < toks.length; p++) {
-      if (!toks[p].display) continue;   // a contraction's tail: never an edge
-      for (let q = p + 1; q < toks.length && q - p <= RETAKE_MAX; q++) {
-        if (!toks[q].display || toks[q].canon !== toks[p].canon) continue;
+      if (!toks[p].starts) continue;   // a contraction's tail, a word's inner letter: never an edge
+      for (let q = p + 1; q < toks.length && q - p <= longest; q++) {
+        if (!toks[q].starts || toks[q].canon !== toks[p].canon) continue;
         let extra = false;
         for (let k = p; k < Math.min(toks.length, 2 * q - p) && !extra; k++) extra = extraAt.has(k);
-        if (!extra) continue;
-        const ratio = score(p, q);
-        if (ratio !== null && (!best || ratio > best.ratio || (ratio === best.ratio && q - p > best.q - best.p)))
-          best = {p, q, ratio};
+        if (extra) candidates.push({p, q, top: ceiling(p, q)});
       }
+    }
+    let best = null;
+    for (const {p, q, top} of candidates.sort((x, y) => y.top - x.top)) {
+      if (top <= base.ratio || (best && top < best.ratio)) break;
+      const ratio = score(p, q);
+      if (ratio === null) continue;
+      if (!best || ratio > best.ratio || (ratio === best.ratio &&
+          (q - p > best.q - best.p || (q - p === best.q - best.p && p < best.p)))) best = {p, q, ratio};
     }
     if (!best) break;
     for (let q = best.q - 1; q > best.p; q--) {
-      const ratio = toks[q].display ? score(best.p, q) : null;
+      const ratio = toks[q].starts ? score(best.p, q) : null;
       if (ratio !== null && ratio > best.ratio) best = {...best, q, ratio};
     }
     cuts.push({from: toks[best.p].k, to: toks[best.q].k});
@@ -1347,29 +1450,46 @@ function retakePlayRange(times, cut) {
 // Rebuild the line as the heard wording while keeping the punctuation and
 // paragraph breaks of everything that did not change. Works on character
 // spans of the script-side words, so eq slices carry their own commas,
-// periods and \n\n along.
-function applyHeardText(text, ops) {
+// periods and \n\n along. The words heard instead of a run of dropped words
+// take its place, after the gap before it; the punctuation inside the run
+// goes with it (a line break stays). A run heard as nothing keeps only the
+// gap after it, so a dropped clause leaves no 。。 behind, and at the start of
+// the line not even that: no line starts with a 。.
+function applyHeardText(text, ops, charBased) {
   const normalized = text.normalize('NFKC');   // same form words() uses
-  const spans = [];
-  const wordRe = /[\p{L}\p{N}'’ʼ]+/gu;
-  let match;
-  while ((match = wordRe.exec(normalized)))
-    spans.push([match.index, match.index + match[0].length]);
-  let out = '', cursor = 0, at = 0;
+  const spans = [...normalized.matchAll(charBased ? LETTER : WORD)]
+    .map(m => [m.index, m.index + m[0].length]);
+  const breaks = gap => gap.replace(/[^\n]/g, '');
+  let out = '', cursor = 0, at = 0, run = null;   // run: {place, gap, heard} of the dropped words
+  // Puts the run's heard words in; true when the gap after it goes too.
+  const close = () => {
+    if (!run) return false;
+    const before = out.slice(0, run.place), bare = !run.heard && !before.trim();
+    out = before + (run.heard ? run.gap : breaks(run.gap)) + run.heard + out.slice(run.place);
+    run = null;
+    return bare;
+  };
   for (const op of ops) {
-    if (op.kind === 'ins' || op.phantom) {
-      if (op.display) out += (out && !out.endsWith(' ') ? ' ' : '') + op.display;
-      continue;                         // owns no script-side span
+    if (op.kind === 'ins' || op.phantom) {      // owns no script-side span
+      if (!op.display) continue;
+      if (run) run.heard += spaceBefore(run.heard || out.slice(0, run.place) + run.gap, op, charBased) + op.display;
+      else out += spaceBefore(out, op, charBased) + op.display;
+      continue;
     }
     const width = op.display ? op.display.split(' ').filter(Boolean).length : 0;
-    if (!width) continue;               // covered tail of a contraction
+    if (!width) continue;                       // covered tail of a contraction
     const [start] = spans[at], [, end] = spans[at + width - 1];
-    if (op.kind === 'eq') out += normalized.slice(cursor, end);
-    else out += normalized.slice(cursor, start);   // drop the word, keep the gap
+    let gap = normalized.slice(cursor, start);
+    if (op.kind === 'eq') {                     // after heard words, a space if it needs one
+      if (close()) gap = breaks(gap);
+      out += (gap || spaceBefore(out, op, charBased)) + normalized.slice(start, end);
+    } else if (run) out += breaks(gap);
+    else run = {place: out.length, gap, heard: ''};
     cursor = end;
     at += width;
   }
-  out += normalized.slice(cursor);
+  const tail = normalized.slice(cursor), bare = close();
+  out += bare ? breaks(tail) : tail;
   return out.replace(/[ \t]{2,}/g, ' ').replace(/ +([,.;:!?])/g, '$1').trim();
 }
 
@@ -1524,7 +1644,8 @@ function sessionMeta() {
     job,
     mode,
     scenes: state.map(scenes => scenes.map(scene => ({
-      index: scene.index, text: scene.text, camera: passagesOf(scene), status: scene.status,
+      index: scene.index, text: scene.text, camera: passagesOf(scene), pauses: pausesOf(scene),
+      status: scene.status,
       ratio: scene.ratio, transcript: scene.transcript,
       checked: !!scene.checked,
       clips: scene.clips.map(c => ({src: c.src, start: c.start, end: c.end, whole: c.whole})),
@@ -1595,7 +1716,7 @@ function autosave() {
       state.forEach((scenes, i) => {
         saved.scenes[i] = {};
         scenes.forEach(scene => {
-          saved.scenes[i][scene.index] = {text: scene.text, camera: passagesOf(scene)};
+          saved.scenes[i][scene.index] = {text: scene.text, camera: passagesOf(scene), pauses: pausesOf(scene)};
         });
       });
       localStorage.setItem(autosaveKey(), JSON.stringify(saved));
@@ -1949,8 +2070,8 @@ function sentencePauses(words) {
 // clip's edge, and each lost word reads as missing with a pause around it:
 // five such phrases in one real job were all said, and a check of the
 // final clips heard every one.
-function claimsTrouble(text, transcript, words) {
-  return analyzeScene(text, transcript).ops.some(op => op.kind === 'del' && !op.paired) ||
+function claimsTrouble(text, transcript, words, charBased) {
+  return analyzeScene(text, transcript, charBased).ops.some(op => op.kind === 'del' && !op.paired) ||
          sentencePauses(words).length > 0;
 }
 
@@ -2180,7 +2301,7 @@ const LOOKS = ['big', 'small'];
 // Where the desktop ends a sentence (`word_ends_sentence`): . ? ! : ; … past
 // any closing quote or bracket, before a space or the end; 。！？ wherever
 // they are (Japanese has no spaces).
-const SENTENCE_END = /[.?!:;…]["'”’`´»)\]}」』]*(?=\s|$)|[。！？]["'”’`´»)\]}」』]*/gu;
+const SENTENCE_END = /[.?!:;…]["'”’`´»)\]}」』]*(?=\s|$)|[。！？]+["'”’`´»)\]}」』]*/gu;
 // [a, b) without the spaces at either end.
 function trimSpan(text, a, b) {
   while (a < b && /\s/.test(text[a])) a++;
@@ -2208,16 +2329,36 @@ function sentenceSpan(text, a, b) {
 // at the words they still share in between (`textEdits`): rewriting words
 // far apart (Rewrite to what was heard, Reset) is several small edits, never
 // one spanning every passage between them.
-function shiftRanges(ranges, before, after) {
-  const [head, tail] = commonEnds(before, after);
-  const edits = textEdits(before.slice(head, before.length - tail), after.slice(head, after.length - tail));
+function shiftRanges(ranges, before, after, charBased) {
   let text = before;
-  for (const [from, to, insert] of edits.reverse()) {   // the last first: offsets hold
-    const next = text.slice(0, head + from) + insert + text.slice(head + to);
+  for (const [from, to, insert] of lineEdits(before, after, charBased).reverse()) {   // the last first: offsets hold
+    const next = text.slice(0, from) + insert + text.slice(to);
     ranges = shiftEdit(ranges, text, next);
     text = next;
   }
   return ranges.filter(r => after.slice(r.start, r.end).trim());
+}
+// The edits from `before` to `after` as [from, to, insert] on `before`, in
+// order (see shiftRanges).
+function lineEdits(before, after, charBased) {
+  const [head, tail] = commonEnds(before, after);
+  return textEdits(before.slice(head, before.length - tail), after.slice(head, after.length - tail), charBased)
+    .map(([from, to, insert]) => [head + from, head + to, insert]);
+}
+// Offsets of the text (the pauses) after the same change (Rewrite to what
+// was heard): each moves with the words before it, and one inside a changed
+// stretch goes to the end of what replaced it (the words it followed were
+// reworded).
+function shiftPoints(points, before, after, charBased) {
+  const edits = lineEdits(before, after, charBased);
+  return points.map(p => {
+    let delta = 0;
+    for (const [from, to, insert] of edits) {
+      if (to <= p) delta += insert.length - (to - from);
+      else return from < p ? from + insert.length + delta : p + delta;
+    }
+    return p + delta;
+  });
 }
 // How many characters `before` and `after` share at their start and their end.
 function commonEnds(before, after) {
@@ -2228,9 +2369,12 @@ function commonEnds(before, after) {
   return [head, tail];
 }
 // The changes from `before` to `after` as [from, to, insert] on `before`, in
-// order: the words and spaces they share stay, the rest is edits.
-function textEdits(before, after) {
-  const a = before.match(/\S+|\s+/g) || [], b = after.match(/\S+|\s+/g) || [];
+// order: the words and spaces they share stay, the rest is edits. Letters,
+// when `charBased`: a Japanese line split by spaces is one word, and an edit
+// in it took every passage between two changes.
+function textEdits(before, after, charBased) {
+  const pieces = text => text.match(charBased ? /./gsu : /\S+|\s+/g) || [];
+  const a = pieces(before), b = pieces(after);
   const lcs = Array.from({length: a.length + 1}, () => new Uint16Array(b.length + 1));
   for (let i = a.length - 1; i >= 0; i--)
     for (let j = b.length - 1; j >= 0; j--)
@@ -2289,6 +2433,91 @@ function rangesOf(text, passages) {
   return out;
 }
 const passagesOf = scene => scene.camera.map(r => ({text: scene.text.slice(r.start, r.end), look: r.look}));
+// Where the video pauses: a ¶ in the reading box, after the words it
+// follows, anywhere between two words; two side by side are two pauses back
+// to back. `scene.text` never holds one, so everything that reads the text
+// (the speech check, counts, passages, claims, saves) never sees it:
+// `scene.pauses` holds where each ¶ sits, as offsets of the text, sorted,
+// one per ¶. The box shows `withPauseMarks`, and an edit there is read back
+// by `readBox`. The job, the return and every save carry each pause as a
+// quote (`quotesOf`), the desktop's model.
+const PAUSE_MARK = '¶';
+// A quote's pause right after its first appearance in the text; one the
+// text no longer has word for word is dropped.
+const pausePoints = (text, quotes) => (quotes || []).flatMap(q => {
+  const at = q ? text.indexOf(q) : -1;
+  return at < 0 ? [] : [at + q.length];
+}).sort((a, b) => a - b);
+// Each pause as its quote: the words from its sentence's start to its ¶, and
+// the sentences before it too while the same words also come earlier (a quote
+// is found at its first appearance, and the desktop compares letters only).
+// None for a ¶ with no words before it, or none after it (the scene's end
+// pauses anyway).
+const lettersOf = text => (text.toLowerCase().match(/[\p{L}\p{N}]/gu) || []).join('');
+const quotesOf = (text, points) => points.filter(p => lettersOf(text.slice(p))).flatMap(p => {
+  const [, end] = trimSpan(text, 0, p), upTo = lettersOf(text.slice(0, end));
+  if (!upTo) return [];
+  let start = end;
+  do {
+    const [, before] = trimSpan(text, 0, start);
+    start = sentenceSpan(text, before - 1, before)[0];
+  } while (upTo.indexOf(lettersOf(text.slice(start, end))) < lettersOf(text.slice(0, start)).length);
+  return [text.slice(start, end)];
+});
+const pausesOf = scene => quotesOf(scene.text, scene.pauses);
+const withPauseMarks = (text, points) => {
+  let out = '', at = 0;
+  for (const p of points) { out += text.slice(at, p) + PAUSE_MARK; at = p; }
+  return out + text.slice(at);
+};
+// The box's text as the line and where its ¶ sit.
+function readPauseMarks(shown) {
+  const pieces = shown.split(PAUSE_MARK);
+  let at = 0;
+  return {text: pieces.join(''), points: pieces.slice(0, -1).map(piece => at += piece.length)};
+}
+// Where a ¶ put at `p` goes: never inside a word (to its end; a language
+// written without spaces cannot tell, and keeps it), and against the word
+// before it, so a ¶ after a sentence's space is the same pause as before it.
+function placePause(text, p, charBased) {
+  if (!charBased && /\S/.test(text[p - 1] || ' ')) while (/\S/.test(text[p] || ' ')) p++;
+  while (p > 0 && /\s/.test(text[p - 1])) p--;
+  return p;
+}
+// The box after one edit (`view` before it, `value` after), as {text,
+// points}. The video's own narrator edits the pauses with the words
+// (`editable`); for anyone else the ¶ stay as they were: one the edit
+// deleted comes back where the edit was, one it typed or pasted goes. Except
+// text cut and pasted back: its ¶ stayed waiting where it was cut, so a paste
+// there that brings as many takes their place.
+function readBox(value, view, editable, charBased) {
+  if (!editable) {
+    const [head, tail] = commonEnds(view, value), count = text => text.split(PAUSE_MARK).length - 1;
+    const typed = value.slice(head, value.length - tail);
+    const before = value.slice(0, head), after = value.slice(value.length - tail);
+    const deleted = count(view.slice(head, view.length - tail));
+    const left = before.replace(/¶+$/, ''), right = after.replace(/^¶+/, '');
+    const waiting = deleted + before.length - left.length + after.length - right.length;
+    value = count(typed) && count(typed) === waiting ? left + typed + right
+      : before + typed.replaceAll(PAUSE_MARK, '') + PAUSE_MARK.repeat(deleted) + after;
+  }
+  const read = readPauseMarks(value);
+  return {text: read.text, points: read.points.map(p => placePause(read.text, p, charBased)).sort((a, b) => a - b)};
+}
+// A caret in the box (`value`) as an offset of the text, and back.
+const boxToText = (value, at) => at - (value.slice(0, at).split(PAUSE_MARK).length - 1);
+const textToBox = (points, at) => at + points.filter(p => p <= at).length;
+// A scene's pauses as both returns carry them, on the scenes that can pause:
+// the sentences they follow, word for word as the text has them now. The
+// desktop sets exactly these.
+const pausesField = scene => scene.pausable ? {pauses: pausesOf(scene)} : {};
+// The sentence the caret is in, or just ended (the Pause button's target);
+// null among spaces only.
+const caretSentence = (text, caret) => caret > 0 && /\S/.test(text[caret - 1])
+  ? sentenceSpan(text, caret - 1, caret) : sentenceSpan(text, caret, caret + 1);
+// The pauses with one at `at` (a sentence's end), or without the ones there.
+const togglePause = (points, at) => points.includes(at) ? points.filter(p => p !== at)
+                                                        : [...points, at].sort((a, b) => a - b);
 // [on camera, all] of a text, counted in letters: Japanese has no spaces to
 // count words by, and letters follow the time spoken closely enough.
 const letters = text => (text.match(/[\p{L}\p{N}]/gu) || []).length;
@@ -2305,6 +2534,7 @@ function blendShares(shares) {
   return [part(0), part(1)];
 }
 const marksChanged = scene => JSON.stringify(passagesOf(scene)) !== JSON.stringify(scene.originalCamera);
+const pausesChanged = scene => JSON.stringify(pausesOf(scene)) !== JSON.stringify(scene.originalPauses);
 // The line's own undo: each step is the text AND its marks as they were
 // ({text, camera, sel}), so a mark is undone like an edit, and undoing an
 // edit brings back a mark the edit took. A run of typing is one step: the
@@ -2476,6 +2706,7 @@ function videoReturn(job, state, sources, draft, heardWords, trims = new Map()) 
           // The passages said on camera, word for word as the text has them:
           // the desktop renders exactly these.
           camera: passagesOf(scene),
+          ...pausesField(scene),
           clips: scene.clips.map(windowOf),
           // As in dubbing-return/2, the transcript is the evidence and the
           // windows it was heard from are what it is bound to.
@@ -4118,9 +4349,13 @@ function newState() {
     // `originalCamera` tells the narrator's own marks from the job's.
     camera: rangesOf(scene.text, scene.on_camera),
     originalCamera: scene.on_camera || [],
-    // Sentences the video pauses after (the music rises there); the pause is
-    // added later, so they are only read as a finished thought.
-    pauses: scene.pauses || [],
+    // Where the video pauses (the music rises there), a ¶ after each quote;
+    // the pause is added later, so the words before it are only read as a
+    // finished thought. A scene the job sends no list for (a Short's, the
+    // sign-off) never pauses.
+    pausable: Array.isArray(scene.pauses),
+    pauses: pausePoints(scene.text, scene.pauses),
+    originalPauses: quotesOf(scene.text, pausePoints(scene.text, scene.pauses)),
     lineHistory: {undo: [], redo: [], run: null, caret: -1, at: 0},   // see recordStep
     status: 'missing', ratio: 0, transcript: '', checked: false,
     partial: null,   // heard parts, null where not transcribed yet (rehydrateVerdict)
@@ -4129,13 +4364,16 @@ function newState() {
   })));
 }
 
-// Words saved by an earlier visit ({text, camera}: the autosave, the session,
-// a draft zip) with their passages; a save without any (an audio-only draft)
-// keeps the job's, wherever the text still has them word for word.
+// Words saved by an earlier visit ({text, camera, pauses}: the autosave, the
+// session, a draft zip) with their passages and pauses; a save without any
+// (an audio-only draft, one saved before pauses were kept) keeps the job's,
+// wherever the text still has them word for word.
 function restoreText(scene, saved) {
   const passages = Array.isArray(saved.camera) ? saved.camera : passagesOf(scene);
+  const pauses = Array.isArray(saved.pauses) ? saved.pauses : pausesOf(scene);
   scene.text = saved.text;
   scene.camera = rangesOf(scene.text, passages);
+  scene.pauses = pausePoints(scene.text, pauses);
 }
 
 function loadJobObject(parsed, mergeAutosave) {
@@ -4388,7 +4626,7 @@ async function rehydrateVerdict(scene) {
   }
   scene.transcript = heard.join(' ').trim();
   scene.checked = true;
-  const score = analyzeScene(scene.text, scene.transcript);
+  const score = analyzeScene(scene.text, scene.transcript, jobCharBased());
   scene.ratio = score.ratio;
   // An override was the narrator's deliberate decision about this exact
   // audio; only a real re-check may take it back.
@@ -4404,7 +4642,7 @@ async function rehydrateVerdict(scene) {
 function reverdict(scene) {
   abandon(scene);
   if (scene.transcript && scene.checked) {
-    const score = analyzeScene(scene.text, scene.transcript);
+    const score = analyzeScene(scene.text, scene.transcript, jobCharBased());
     scene.ratio = score.ratio;
     scene.status = verdictOf(score);
   } else {
@@ -4825,7 +5063,7 @@ async function checkScene(scene, fresh = false) {
   scene.status = 'working';
   drawScene(scene);
   try {
-    const language = job.locale.split('-')[0];
+    const language = languageCode(job.locale);
     let heard = fresh ? undefined : await cacheGet(sceneKey(clips));
     if (scene.run !== run) return;
     if (heard === undefined) {
@@ -4840,7 +5078,7 @@ async function checkScene(scene, fresh = false) {
     scene.transcript = parts.map(part => part.text).join(' ').trim();
     scene.partial = null;
     scene.checked = true;   // a live check backs this verdict (vs a restored one)
-    const score = analyzeScene(text, scene.transcript);
+    const score = analyzeScene(text, scene.transcript, jobCharBased());
     scene.ratio = score.ratio;
     scene.status = verdictOf(score);
   } catch (error) {
@@ -4885,7 +5123,7 @@ async function recheckWorkedOut(included) {
       if (await cacheGet(sceneKey(scene.clips)) !== undefined) continue;
       const parts = await heardOfScene(scene.clips);
       if (parts.includes(undefined) ||
-          !claimsTrouble(scene.text, scene.transcript, sceneWords(parts, scene.clips))) continue;
+          !claimsTrouble(scene.text, scene.transcript, sceneWords(parts, scene.clips), jobCharBased())) continue;
       const before = {status: scene.status, transcript: scene.transcript, ratio: scene.ratio};
       const wasDone = isDone(scene);
       saveProgress('Checking ' + theCard(scene) + ' on its final clips…');
@@ -4990,7 +5228,7 @@ function partNameAlerts(scene) {
 const VERDICTS = ['ok', 'close', 'override', 'mismatch'];
 const verdictOf = score => !score.ok ? 'mismatch' : score.ratio >= SIMILAR_ENOUGH ? 'ok' : 'close';
 
-const setStatus = text => { $('status').textContent = text; };
+const setStatus = text => { $('status').textContent = $('status').title = text; };
 // The top line for a long job, `text` null to hide it.
 // `fraction` (0-1) fills the bar; without it there is none.
 function busy(title, step, fraction) {
@@ -5009,22 +5247,23 @@ function updateProgress() {
   const blank = scenes.filter(scene => scene.text.trim() === '').length;
   const heavy = videoSources().length;
   $('shrinkBtn').classList.toggle('hidden', heavy === 0);
-  $('shrinkBtn').replaceChildren(icon('shrink'), h('span', {class: 'label', text: 'Shrink ' + heavy + ' video file(s)'}));
+  $('shrinkBtn').replaceChildren(icon('shrink', 'sm'), h('span', {class: 'label', text: 'Shrink ' + heavy + ' video file(s)'}));
   // Export opens as soon as one video (the main one or a short) is whole:
   // a final zip carries the complete ones, the rest stay to finish later.
   const complete = completeItems(state).length;
   $('exportBtn').disabled = complete === 0;
   const endings = scenes.filter(scene => scene.ending).length;
   const what = (scenes.length - endings) + ' scenes' + (endings ? ' + ending' : '');
-  $('status').textContent = done + ' of ' + what + ' ready' +
-    (blank ? ' · ' + blank + ' recording(s) have an empty line, fill them in' : '') +
-    (recorder.phase === 'recording' ? ' · recording ' + theCard(recorder.scene) : '') +
-    (done === scenes.length ? ' · ready to export'
-     : complete ? ' · ' + complete + ' of ' + job.items.length + ' videos ready to export' : '');
+  // The ring counts; the words beside it say only what it cannot.
+  $('ring').title = done + ' of ' + what + ' ready';
+  setStatus([blank && blank + ' recording(s) have an empty line, fill them in',
+             recorder.phase === 'recording' && 'recording ' + theCard(recorder.scene),
+             done === scenes.length ? 'ready to export'
+               : complete && complete + ' of ' + job.items.length + ' videos ready to export',
+            ].filter(Boolean).join(' · '));
   const circumference = 2 * Math.PI * 15;
   $('ringFill').style.strokeDashoffset = circumference * (1 - done / Math.max(1, scenes.length));
   $('ringText').textContent = done + '/' + scenes.length;
-  $('progressLabel').replaceChildren(h('b', {text: String(done)}), ' of ' + scenes.length + ' ready');
 }
 
 // -------------------------------------------------------------------- export ---
@@ -5066,6 +5305,7 @@ function buildReturn(draft, plan, included) {
       scenes: state[i].map((scene, n) => ({
         index: scene.index,
         text: scene.text,
+        ...pausesField(scene),
         // `name` is only for people: a reopened zip shows "Take 3" again
         // instead of the member name. The desktop import ignores it.
         parts: plan[i][n].map((part, k) => ({
@@ -5301,9 +5541,7 @@ async function saveZip(draft) {
 function openWorkspace() {
   $('load').classList.add('hidden');
   $('workspace').classList.remove('hidden');
-  $('bar').classList.remove('hidden');
-  $('ring').classList.remove('hidden');
-  $('progressLabel').classList.remove('hidden');
+  $('jobActions').classList.remove('hidden');
   $('moreMenu').classList.remove('hidden');
   $('railToggle').classList.remove('hidden');
   // The video's own folder name (number included), then what this job covers.
@@ -5359,7 +5597,7 @@ const retakeCache = new WeakMap();
 function sceneRetakes(scene) {
   const hit = retakeCache.get(scene);
   if (hit && hit.text === scene.text && hit.transcript === scene.transcript) return hit.retakes;
-  const retakes = scene.transcript ? findRetakes(scene.text, scene.transcript) : [];
+  const retakes = scene.transcript ? findRetakes(scene.text, scene.transcript, jobCharBased()) : [];
   retakeCache.set(scene, {text: scene.text, transcript: scene.transcript, retakes});
   return retakes;
 }
@@ -5418,8 +5656,6 @@ function showScene(scene) {
   paintRailRow(scene);
   scene.railEl && scene.railEl.scrollIntoView({block: 'nearest'});
   buildFocus(scene);
-  $('prevBtn').disabled = neighbor(-1) === scene;
-  $('nextBtn').disabled = neighbor(1) === scene;
 }
 
 function buildFocus(scene) {
@@ -5433,13 +5669,14 @@ function buildFocus(scene) {
   // Reading
   ui.area = h('textarea', {spellcheck: 'false', 'aria-label': 'The line to read for ' + cardLabel(scene),
                            placeholder: 'This line is empty. Type what should be read here.'});
-  ui.area.value = scene.text;
-  ui.reset = h('button', {class: 'btn sm', title: 'Reload the original script text and its on-camera marks',
+  ui.area.value = withPauseMarks(scene.text, scene.pauses);
+  ui.reset = h('button', {class: 'btn sm', title: 'Reload the original script text and its marks',
     onclick: () => {
-      if (!confirm('Reload the original script text and its on-camera marks for this scene?\n' +
+      if (!confirm('Reload the original script text and its marks for this scene?\n' +
                    'Your changes to this text and its marks will be lost.')) return;
       lineStep(scene);
-      retext(scene, scene.original, rangesOf(scene.original, scene.originalCamera));
+      retext(scene, scene.original, rangesOf(scene.original, scene.originalCamera),
+             pausePoints(scene.original, scene.originalPauses));
     }}, icon('refresh', 'sm'), 'Reset');
 
   // Header. Reset sits under the text size, never over the words; its space is
@@ -5465,14 +5702,21 @@ function buildFocus(scene) {
     before = {state: lineState(scene), run: event.inputType, caret: ui.area.selectionStart, at: Date.now()};
   });
   ui.area.oninput = () => {
-    if (ui.area.value === scene.text) fitArea();
+    const editable = pausesEditable(scene);
+    if (!editable && readPauseMarks(ui.area.value).points.length !== scene.pauses.length)
+      toast('This job does not let you change the ' + PAUSE_MARK + ' pauses.');
+    const read = readBox(ui.area.value, withPauseMarks(scene.text, scene.pauses), editable, jobCharBased());
+    if (read.text === scene.text && String(read.points) === String(scene.pauses)) showBox(scene);
     else {
       if (before) recordStep(scene.lineHistory, before.state, before.run, before.caret, before.at);
-      retext(scene, ui.area.value);
+      retext(scene, read.text, undefined, read.points);
     }
     before = null;
     scene.lineHistory.caret = ui.area.selectionEnd;   // where the next keystroke continues the run
   };
+  ui.composing = false;
+  ui.area.addEventListener('compositionstart', () => { ui.composing = true; });
+  ui.area.addEventListener('compositionend', () => { ui.composing = false; showBox(scene); });
   ui.area.addEventListener('keydown', event => {
     const key = event.key.toLowerCase();
     if (!(event.ctrlKey || event.metaKey) || event.altKey || (key !== 'z' && key !== 'y')) return;
@@ -5481,7 +5725,7 @@ function buildFocus(scene) {
   });
   // The passages said on camera are marked IN the text: a copy of it behind
   // the transparent textarea, same font and wrapping, carries the marks, so
-  // typing and paste stay the textarea's own. The bar under it marks
+  // typing and paste stay the textarea's own. The bar over it marks
   // a selection (whole sentences) big, small or not on camera, or changes
   // the passage the caret is in.
   ui.marks = h('div', {class: 'read-marks', 'aria-hidden': 'true'});
@@ -5489,20 +5733,29 @@ function buildFocus(scene) {
   ui.camLooks = LOOKS.map(look => h('button', {class: 'btn sm cam-btn', 'data-look': look,
     onmousedown: keep, onclick: () => markLook(scene, look)},
     h('mark', {class: 'cam ' + look, text: look === 'big' ? 'Big' : 'Small'})));
-  ui.camOff = h('button', {class: 'btn sm', onmousedown: keep, onclick: () => markLook(scene, null)});
+  ui.camOff = h('button', {class: 'btn sm', onmousedown: keep, onclick: () => markLook(scene, null), text: 'Not on camera'});
+  ui.camTools = h('div', {}, 'On camera', ...ui.camLooks, ui.camOff);
   ui.camStatus = h('div', {class: 'cam-status'});
   ui.camWarn = h('div', {class: 'cam-warn'});
   ui.camBar = h('div', {class: 'cam-bar'}, ui.camStatus, ui.camWarn,
-    h('div', {class: 'cam-tools'}, ...ui.camLooks, ui.camOff,
-      h('span', {class: 'cam-hint', text: 'Select text to mark it. A mark covers whole sentences.'})));
-  for (const type of ['select', 'keyup', 'mouseup', 'focus', 'blur']) ui.area.addEventListener(type, () => paintCamBar(scene));
+    h('span', {class: 'cam-hint', text: 'Select text and press Big or Small to mark it. A mark covers whole sentences.'}));
+  for (const type of ['select', 'keyup', 'mouseup', 'focus', 'blur'])
+    ui.area.addEventListener(type, () => { paintCamBar(scene); paintPauseBar(scene); });
   ui.claimNote = h('div', {class: 'claim-note'});
-  ui.pauseNote = h('div', {class: 'claim-note',
-    text: scene.pauses.length ? 'In the video, the voice stops for a moment and the music rises after: ' +
-      scene.pauses.map(q => '\u201c' + q + '\u201d').join(', ') +
-      '. Say these sentences as the end of a thought, then go straight on: ' +
-      'do not stop yourself, the silence is added later.' : ''});
-  const reading = h('div', {class: 'card reading'}, h('div', {class: 'read-wrap'}, ui.marks, ui.area),
+  ui.pauseNote = h('div', {class: 'claim-note'},
+    'In the video, the voice stops for a moment at each ', h('span', {class: 'pause-mark', text: PAUSE_MARK}),
+    ' and the music rises. Say the words before it as the end of a thought, then go straight on: ' +
+      'do not stop yourself, the silence is added later. ' +
+      (pausesEditable(scene)
+        ? 'The Pause button puts one after the sentence the cursor is in, or removes it. A ' + PAUSE_MARK +
+          ' also pauses anywhere between two words: copy, paste or delete it like a letter.'
+        : 'This job does not let you add, move or delete them.'));
+  // The video's own narrator places the pauses too (`job.pause_marks`): the
+  // button, or a ¶ copied, pasted or deleted like any letter.
+  ui.pauseBtn = h('button', {class: 'btn sm', onmousedown: keep, onclick: () => markPause(scene)});
+  ui.pauseTools = h('div', {}, 'Pause', ui.pauseBtn);
+  ui.editBar = h('div', {class: 'edit-bar'}, ui.camTools, ui.pauseTools);
+  const reading = h('div', {class: 'card reading'}, ui.editBar, h('div', {class: 'read-wrap'}, ui.marks, ui.area),
                     ui.claimNote, ui.pauseNote, ui.camBar);
 
   ui.dock = h('div', {class: 'dock'});
@@ -5522,18 +5775,34 @@ function buildFocus(scene) {
 }
 
 // Every change of the line (typing, Reset, Rewrite to what was heard, an
-// undo): its on-camera passages follow the words they cover, unless the
-// change says where they are.
-function retext(scene, text, camera = shiftRanges(scene.camera, scene.text, text)) {
+// undo): its on-camera passages and its pauses follow the words they cover,
+// unless the change says where they are.
+function retext(scene, text, camera = shiftRanges(scene.camera, scene.text, text, jobCharBased()),
+                pauses = shiftPoints(scene.pauses, scene.text, text, jobCharBased())) {
+  const reworded = text !== scene.text;
   scene.camera = camera;
+  scene.pauses = pauses;
   scene.text = text;
-  if (ui.area.value !== text) ui.area.value = text;
-  fitArea();
+  showBox(scene);
   paintPassages(scene);
-  reverdict(scene);
+  if (reworded) reverdict(scene);
+  else autosave();   // only a ¶ or a mark moved: the verdict is about the words
+}
+// The box as the line has it, a ¶ at each pause. Rewritten only when it
+// differs (a ¶ moved to its word's end, one a dubber may not delete), the
+// caret kept among the same words, and never while an accent or a Japanese
+// word is still being composed (that would break it): once it is.
+function showBox(scene) {
+  const view = withPauseMarks(scene.text, scene.pauses);
+  if (ui.area.value !== view && !ui.composing) {
+    const caret = textToBox(scene.pauses, boxToText(ui.area.value, ui.area.selectionEnd));
+    ui.area.value = view;
+    ui.area.setSelectionRange(caret, caret);
+  }
+  fitArea();
 }
 
-const lineState = scene => ({text: scene.text, camera: scene.camera,
+const lineState = scene => ({text: scene.text, camera: scene.camera, pauses: scene.pauses,
                              sel: [ui.area.selectionStart, ui.area.selectionEnd]});
 // Before a change of the line that is not typing (a mark, Reset, Rewrite):
 // its state as an undo step of its own.
@@ -5542,9 +5811,10 @@ const lineStep = scene => recordStep(scene.lineHistory, lineState(scene), null, 
 function stepLine(scene, back) {
   const step = takeStep(scene.lineHistory, lineState(scene), back);
   if (!step) return;
-  retext(scene, step.text, step.camera);
+  retext(scene, step.text, step.camera, step.pauses);
   ui.area.setSelectionRange(...step.sel);
   paintCamBar(scene);
+  paintPauseBar(scene);
 }
 
 // Video jobs of a channel showing the face-cam on passages only; audio only
@@ -5553,9 +5823,23 @@ const marksOn = () => mode === 'video' && !!(job && job.camera && job.camera.mom
 const claimsOn = () => prefs.flag('read.claims', true) && !!(job && job.strong_claims && job.strong_claims.length);
 function paintPassages(scene) {
   const on = marksOn(), parts = [];
-  ui.camBar.classList.toggle('hidden', !on);
-  const claims = claimsOn() ? claimSpans(scene.text, job.strong_claims,
-                                         ['ja', 'zh'].includes(job.locale.split('-')[0])) : [];
+  for (const el of [ui.camBar, ui.camTools]) el.classList.toggle('hidden', !on);
+  ui.pauseTools.classList.toggle('hidden', !pausesEditable(scene));
+  ui.editBar.classList.toggle('hidden', !on && !pausesEditable(scene));
+  const claims = claimsOn() ? claimSpans(scene.text, job.strong_claims, jobCharBased()) : [];
+  // The text from..to with its ¶, as the box has them (the layer draws the
+  // box's letters, so it must hold the same ones). The ones at the scene's
+  // end come after everything.
+  const mark = p => h('span', {class: 'pause-mark' + (scene.text.slice(p).trim() ? '' : ' idle'), text: PAUSE_MARK});
+  const withPauses = (from, to) => {
+    const out = [];
+    let at = from;
+    for (const p of scene.pauses.filter(p => p >= from && p < to)) {
+      out.push(scene.text.slice(at, p), mark(p));
+      at = p;
+    }
+    return [...out, scene.text.slice(at, to)];
+  };
   // The text from..to, its strong claims highlighted (a claim crossing the
   // edge of a passage is cut there, each side keeping its line).
   const withClaims = (from, to) => {
@@ -5564,22 +5848,27 @@ function paintPassages(scene) {
     for (const [a, b] of claims) {
       const start = Math.max(a, from), end = Math.min(b, to);
       if (start >= end) continue;
-      out.push(scene.text.slice(at, start), h('mark', {class: 'claim'}, scene.text.slice(start, end)));
+      out.push(...withPauses(at, start), h('mark', {class: 'claim'}, ...withPauses(start, end)));
       at = end;
     }
-    return [...out, scene.text.slice(at, to)];
+    return [...out, ...withPauses(at, to)];
   };
   let at = 0;
   for (const r of on ? scene.camera : []) {
     parts.push(...withClaims(at, r.start), h('mark', {class: 'cam ' + r.look}, ...withClaims(r.start, r.end)));
     at = r.end;
   }
-  ui.marks.replaceChildren(...parts, ...withClaims(at, scene.text.length));
+  ui.marks.replaceChildren(...parts, ...withClaims(at, scene.text.length),
+                           ...scene.pauses.filter(p => p === scene.text.length).map(mark));
   const found = [...new Set(claims.map(([a, b]) => scene.text.slice(a, b).toLowerCase()))];
   ui.claimNote.textContent = found.length
     ? 'Strong claims highlighted: ' + found.join(', ') + '. Still true as said?' : '';
-  // Reset arms on ANY change from the job: the words, or (where shown) the marks.
-  ui.reset.classList.toggle('invisible', scene.text === scene.original && !(on && marksChanged(scene)));
+  // Reset arms on ANY change from the job: the words, the pauses, or (where
+  // shown) the on-camera marks.
+  ui.reset.classList.toggle('invisible', scene.text === scene.original && !(on && marksChanged(scene)) &&
+                                         !pausesChanged(scene));
+  ui.pauseNote.classList.toggle('hidden', !scene.pauses.length && !pausesEditable(scene));
+  paintPauseBar(scene);
   const repeated = on ? repeatedPassages(scene.text, scene.camera) : [];
   ui.camWarn.replaceChildren(...repeated.map(r => h('div', {},
     icon('warn', 'sm'), ' "' + clipped(scene.text.slice(r.start, r.end)) + '" also comes earlier in this scene. ' +
@@ -5591,7 +5880,7 @@ const clipped = text => text.length > 60 ? text.slice(0, 57).trimEnd() + '…' :
 // a selection touches. Only while the text has the focus: a selection left
 // behind is no longer shown, and must not be marked unseen.
 function camTarget(scene) {
-  const a = ui.area.selectionStart, b = ui.area.selectionEnd;
+  const a = boxToText(ui.area.value, ui.area.selectionStart), b = boxToText(ui.area.value, ui.area.selectionEnd);
   if (document.activeElement !== ui.area) return {at: null, span: null};
   return a === b ? {at: passageAt(scene.camera, a), span: null} : {at: null, span: sentenceSpan(scene.text, a, b)};
 }
@@ -5601,15 +5890,37 @@ function paintCamBar(scene) {
     button.disabled = !at && !span;
     button.classList.toggle('on', !!at && at.look === button.dataset.look);
   }
-  ui.camOff.textContent = at ? 'Remove' : 'Not on camera';
   ui.camOff.disabled = !at && !(span && scene.camera.some(r => r.start < span[1] && span[0] < r.end));
+}
+const pausesEditable = scene => !!(job && job.pause_marks) && scene.pausable;
+// The sentence the Pause button acts on: the caret's, while the text has the
+// focus (as for the on-camera marks).
+const pauseTarget = scene => document.activeElement === ui.area && pausesEditable(scene)
+  ? caretSentence(scene.text, boxToText(ui.area.value, ui.area.selectionStart)) : null;
+function paintPauseBar(scene) {
+  const span = pauseTarget(scene);
+  const paused = !!span && scene.pauses.includes(span[1]);
+  ui.pauseBtn.replaceChildren(h('span', {class: 'pause-mark', text: PAUSE_MARK}), ' ',
+                              paused ? 'Remove this one' : 'After this sentence');
+  // The scene's last sentence: its end pauses anyway.
+  ui.pauseBtn.disabled = !span || (!paused && !scene.text.slice(span[1]).trim());
+}
+function markPause(scene) {
+  const span = pauseTarget(scene);
+  if (!span) return;
+  lineStep(scene);
+  scene.pauses = togglePause(scene.pauses, span[1]);
+  showBox(scene);
+  paintPassages(scene);
+  autosave();
 }
 function markLook(scene, look) {
   const {at, span} = camTarget(scene), [a, b] = at ? [at.start, at.end] : span || [];
   if (a === undefined) return;
   lineStep(scene);
   scene.camera = setLook(scene.text, scene.camera, a, b, look);
-  ui.area.setSelectionRange(b, b);   // the caret in what was just marked
+  const caret = textToBox(scene.pauses, b);
+  ui.area.setSelectionRange(caret, caret);   // the caret in what was just marked
   paintPassages(scene);
   autosave();
 }
@@ -5717,7 +6028,7 @@ function drawCheck(scene) {
   // check keeps whichever was there when it started, under "Listening…".
   const heard = (shown || working) && scene.transcript || partial;
   const pct = Math.round(scene.ratio * 100);
-  const analysis = heard ? analyzeScene(scene.text, heard) : null;
+  const analysis = heard ? analyzeScene(scene.text, heard, jobCharBased()) : null;
   if (working) {
     body.append(h('div', {class: 'empty-check'}, statusIcon('working'),
       h('div', {class: 'what'}, h('b', {text: 'Listening…'}),
@@ -5779,12 +6090,12 @@ function drawCheck(scene) {
           : ': a retake left in, or a part from another scene? They are the red words; click ' +
             'one to hear it, then cut it.')));
     if (retakes.length) {
-      const toks = tokenStream(scene.transcript);
+      const toks = tokenStream(scene.transcript, jobCharBased());
       const cutNow = prefs.flag('check.cutRetakes', true);
       for (const cut of retakes)
         body.append(h('div', {class: 'suggest'}, icon('warn', 'sm'),
           h('span', {class: 'said'}, 'Retake? Failed part: ',
-            h('b', {text: toks.slice(cut.from, cut.to).map(t => t.display).filter(Boolean).join(' ')})),
+            h('b', {text: joinDisplays(toks.slice(cut.from, cut.to), jobCharBased())})),
           h('button', {class: 'btn sm', onclick: () => onRetake(scene, [cut], 'play')},
             icon('play', 'sm'), 'Play'),
           h('button', {class: 'btn sm', onclick: () => onRetake(scene, [cut], cutNow ? 'cut' : 'select')},
@@ -5798,14 +6109,16 @@ function drawCheck(scene) {
     // heard INSTEAD of the line still in red, the line's own words hidden.
     const showWritten = prefs.flag('check.written', true);
     const diff = h('div', {class: 'diff'});
+    let shown = '';   // the diff's text so far, for the space before each word
     for (const op of analysis.ops) {
       if (!op.display || (!showWritten && op.kind === 'del')) continue;
       // A phantom carries a HEARD word (the matched tail of a contraction
       // whose head was reworded away), so it reads as one.
       const cls = op.unknown ? 'unknown' : op.phantom ? 'ins' : op.kind !== 'eq' ? op.kind : null;
       const audio = op.unknown && op.kind === 'ins';   // the not-transcribed part itself
-      diff.append(h('span', {class: audio ? 'unknown audio' : cls, text: audio ? UNCHECKED_AUDIO : op.display,
-                             'data-at': op.at}), ' ');
+      diff.append(spaceBefore(shown, op, jobCharBased()), h('span', {class: audio ? 'unknown audio' : cls,
+                                                     text: audio ? UNCHECKED_AUDIO : op.display, 'data-at': op.at}));
+      shown = op.display;
     }
     body.append(diff, h('div', {class: 'legend'},
       partial ? h('span', {}, h('span', {class: 'unknown', text: 'grey'}), ' words the new audio may cover') : null,
@@ -5840,7 +6153,7 @@ function drawCheck(scene) {
                      'heard.\nThe STT can mishear words - check the new ' +
                      'text carefully afterwards.')) return;
         lineStep(scene);
-        retext(scene, applyHeardText(scene.text, analysis.ops));
+        retext(scene, applyHeardText(scene.text, analysis.ops, jobCharBased()));
       }}, icon('refresh', 'sm'), 'Rewrite the scene to what was heard'));
   }
   if (actions.childElementCount) body.append(actions);
@@ -5861,12 +6174,12 @@ async function heardTimings(scene, heard) {
     const known = parts[k];
     if (known) {
       for (const [text, start, end] of known.words)
-        for (let n = tokenStream(text).length; n > 0; n--)
+        for (let n = tokenStream(text, jobCharBased()).length; n > 0; n--)
           out.push([offsets[k] + start / 1000, offsets[k] + end / 1000]);
     } else if (Array.isArray(heard)) out.push([offsets[k], offsets[k] + clipLen(clip)]);
     else return null;
   }
-  return out.length === heardStream(heard).length ? out : null;
+  return out.length === heardStream(heard, jobCharBased()).length ? out : null;
 }
 // A checked scene's [on camera, all] in seconds of its recording: each
 // passage from its first heard word to its last (the render's moment before
@@ -5880,10 +6193,11 @@ async function heardShare(scene) {
     : await heardTimings(scene, scene.transcript);
   timingsKept.set(clips, {transcript: scene.transcript, times});
   if (!times) return null;
-  const ops = diffOps(scene.text, scene.transcript);
+  const ops = diffOps(scene.text, scene.transcript, jobCharBased());
   let on = 0;
   for (const r of scene.camera) {
-    const from = tokenStream(scene.text.slice(0, r.start)).length, to = tokenStream(scene.text.slice(0, r.end)).length;
+    const tokens = end => tokenStream(scene.text.slice(0, end), jobCharBased()).length;
+    const from = tokens(r.start), to = tokens(r.end);
     let pos = 0, first = Infinity, last = -Infinity;
     for (const op of ops) {
       if (op.kind === 'eq' && pos < to && pos + op.nScript > from) {
@@ -6026,12 +6340,17 @@ function buildAudio(scene) {
     h('button', {class: 'btn sm icon ghost', title: 'Recording settings', 'aria-label': 'Recording settings',
                  onclick: openSettings}, icon('gear', 'sm'))];
 
-  let bar, middle;
+  const step = (dir, title, ...label) => h('button', {class: 'btn sm', title, 'aria-label': title,
+    disabled: neighbor(dir) === scene, onclick: () => showScene(neighbor(dir))}, ...label);
+  const key = text => h('span', {class: 'kbd-hint', text});
+  const steps = [step(-1, 'Previous scene (K)', icon('left', 'sm'), key('K')),
+                 step(1, 'Next scene (J)', key('J'), icon('right', 'sm')), sep()];
+
+  let bar, wave = null;
   if (!scene.clips.length) {
     ui.toolbar = ui.tools = ui.speedBtn = null;
-    bar = h('div', {class: 'dock-bar'}, rec, h('span', {class: 'spacer'}), ...files);
-    middle = h('div', {class: 'tl-empty', text: 'No audio for this scene yet. Record a take (R), ' +
-                                                'or drop your recording files anywhere on this page.'});
+    bar = h('div', {class: 'dock-bar bare'}, ...steps, rec,
+      h('span', {class: 'tl-empty', text: 'No audio yet. Record (R), or drop files anywhere here.'}), ...files);
   } else {
     ui.playBtn = tb('play', 'Play / pause (Space)', () => togglePlay(scene));
     ui.speedBtn = h('button', {class: 'btn sm ghost speed-btn', onclick: () => cycleSpeed(scene),
@@ -6039,7 +6358,7 @@ function buildAudio(scene) {
     paintSpeed();
     ui.time = h('span', {class: 'time'});
     ui.info = h('span', {class: 'dock-info'});
-    ui.toolbar = bar = h('div', {class: 'dock-bar'}, rec, sep(),
+    ui.toolbar = bar = h('div', {class: 'dock-bar'}, ...steps, rec, sep(),
       ui.playBtn, ui.speedBtn, ui.time, sep(),
       tb('scissors', 'Split at the playhead, or around the selection (S)', () => splitHere(scene)),
       tb('trash', 'Delete the selection, or the selected clip (Delete)', () => deleteSelection(scene)),
@@ -6061,18 +6380,18 @@ function buildAudio(scene) {
     ui.scroll = h('div', {class: 'tl-scroll'}, ui.spacer);
     ui.scroll.onscroll = () => redrawTimeline();
     wireTimeline(scene);
-    middle = h('div', {class: 'tl-wrap'}, ui.scroll);
+    wave = h('div', {class: 'dock-fold'}, h('div', {}, h('div', {class: 'tl-wrap'}, ui.scroll)));
   }
 
   // The timeline sits in a fold, so the tab can slide it away and back.
   // The scene list's tab rides on the player too: at the list's edge, just
   // above the player, wherever the player's height and the list's fold put it.
   ui.dock.replaceChildren(
-    foldTab(h('button', {class: 'fold-tab dock-tab'}), ui.dock, 'dock.folded', 'folded',
-            ['down', 'up'], ['Hide the waveform', 'Show the waveform']),
+    ...(wave ? [foldTab(h('button', {class: 'fold-tab dock-tab'}), ui.dock, 'dock.folded', 'folded',
+                        ['down', 'up'], ['Hide the waveform', 'Show the waveform'])] : []),
     foldTab(h('button', {class: 'fold-tab rail-tab', id: 'railFold'}), $('workspace'), 'rail.folded',
             'rail-folded', ['left', 'right'], ['Hide the scene list', 'Show the scene list']),
-    h('div', {class: 'dock-inner'}, bar, h('div', {class: 'dock-fold'}, h('div', {}, middle))));
+    h('div', {class: 'dock-inner'}, bar, ...(wave ? [wave] : [])));
   requestAnimationFrame(() => { fitIfNeeded(scene, true); redrawTimeline(); });
   drawRecorder();
   updateTransport();
@@ -6806,7 +7125,7 @@ async function resumeSession() {
 // browser. Losing it is the narrator's explicit choice, never a side effect.
 function hasUnexportedWork() {
   return state.flat().some(scene => scene.clips.length || scene.text.trim() !== scene.original.trim() ||
-    marksChanged(scene));
+    marksChanged(scene) || pausesChanged(scene));
 }
 async function newProject() {
   if (hasUnexportedWork() &&
@@ -6834,8 +7153,6 @@ function wire() {
   $('keyShow').replaceChildren(icon('eye', 'sm'));
   $('driveBtn').replaceChildren(icon('folder', 'sm'), 'Open the Drive folder');
   $('newProjectBtn').replaceChildren(icon('plus', 'sm'), 'New project…');
-  $('prevBtn').replaceChildren(icon('left', 'sm'), h('span', {class: 'label', text: 'Previous'}), h('span', {class: 'kbd-hint', text: 'K'}));
-  $('nextBtn').replaceChildren(h('span', {class: 'label', text: 'Next'}), h('span', {class: 'kbd-hint', text: 'J'}), icon('right', 'sm'));
   $('checkAllBtn').replaceChildren(icon('listen', 'sm'), h('span', {class: 'label', text: 'Check all'}));
   $('saveDraftBtn').replaceChildren(icon('save', 'sm'), h('span', {class: 'label', text: 'Save draft'}));
   $('exportBtn').replaceChildren(icon('send', 'sm'), h('span', {class: 'label', text: 'Export completed zip'}));
@@ -6887,8 +7204,6 @@ function wire() {
   $('newProjectBtn').onclick = newProject;
   $('railToggle').onclick = () => $('rail').classList.toggle('open');
 
-  $('prevBtn').onclick = () => showScene(neighbor(-1));
-  $('nextBtn').onclick = () => showScene(neighbor(1));
   $('checkAllBtn').onclick = () => checkAll().catch(say);
   $('shrinkBtn').onclick = () => shrinkAttachedVideos().catch(say);
   $('saveDraftBtn').onclick = () => saveZip(true);
