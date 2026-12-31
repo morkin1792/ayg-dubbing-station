@@ -443,6 +443,7 @@ mark.cam.small { text-decoration: underline dashed var(--cam) 2px; text-underlin
 .waiting { animation: wait .7s ease-in-out infinite alternate; }
 @keyframes wait { from { color: transparent; background-color: transparent; } }
 .diff .ins { color: var(--bad); background: var(--bad-soft); border-radius: 4px; padding: 1px 4px; font-weight: 700; }
+.diff .ins.twice { color: var(--text-2); background: var(--sunk); font-weight: 400; }   /* to choose, not wrong */
 .diff .unknown { color: var(--text-3); background: var(--sunk); border-radius: 4px; padding: 1px 4px; }
 .diff .unknown.audio { color: var(--text-2); font: 700 13px/1 var(--ui); letter-spacing: .04em;
                        padding: 3px 6px; white-space: nowrap; vertical-align: 2px; }
@@ -462,6 +463,16 @@ mark.cam.small { text-decoration: underline dashed var(--cam) 2px; text-underlin
 .para.none .para-text, .unread { color: var(--text-3); }
 .para:has(.para-does .lit) { background: linear-gradient(90deg, transparent, var(--accent-soft)); }
 .para-text { position: relative; }
+.para > .para-does { grid-area: 1 / 3; } .para > .choice { grid-column: 2 / -1; }
+/* A sentence said again: its versions, one to stay. */
+.choice { display: grid; gap: 6px; margin: 10px 0 4px; padding: 12px 14px; border: 1px solid var(--warn); border-radius: 12px;
+          background: var(--warn-soft); color: var(--text); font: 500 14px/1.45 var(--ui); letter-spacing: 0; white-space: normal; outline: none; }
+.way { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 8px 10px;
+       border-radius: 9px; background: var(--panel); }
+.way .wrong { color: var(--bad); margin-left: 8px; } .way .right { color: var(--ok); margin-left: 8px; }
+.way .diff { padding: 2px 0 0; font: 400 15px/1.5 var(--read); }
+.way:not(.last) .btn:not(.hear) .kbd-hint { display: none; }
+.choice.lit { box-shadow: 0 0 0 2px var(--warn); }
 /* What the check found, where it is, and what to do about it. */
 .spot { font: 600 13.5px/1 var(--ui); letter-spacing: 0; vertical-align: middle; margin: 0 4px; padding: 6px 9px; cursor: pointer;
         white-space: nowrap; border: 1px solid var(--warn); border-radius: 99px; background: var(--warn-soft); color: var(--warn); }
@@ -504,6 +515,8 @@ mark.cam.small { text-decoration: underline dashed var(--cam) 2px; text-underlin
 .prompt-bar > div { display: flex; align-items: center; gap: 3px; }
 .prompt-bar .btn { height: 22px; padding: 0 7px; gap: 4px; border-radius: 6px; font-size: 11.5px; }
 .prompt-bar b { min-width: 36px; text-align: center; color: var(--text); }
+/* Where the words are followed the line being read is a line lower (`promptTop`), so the next one is clear further down. */
+.followed .prompt-fade { --fade: .5; }
 /* A mistake to say again: what there is to hear, then to do about it. */
 .fix-bar { display: none; flex-direction: column; gap: 8px; padding: 12px 14px 12px 24px; border-top: 1px solid var(--line); }
 .fix-bar > div { display: flex; align-items: center; gap: 8px 5px; flex-wrap: wrap; }
@@ -511,13 +524,21 @@ mark.cam.small { text-decoration: underline dashed var(--cam) 2px; text-underlin
 /* Its sentence stands still, below where the page's messages are when the popup is where it opens. */
 .fixing .prompt-text { margin-top: max(var(--line), 100px); }
 .fixing .prompt-fade { --fade: .5; }
+.choosing { overflow-y: auto; overscroll-behavior: contain; } .choosing > * { flex: none; }
+.choosing .prompt-fade { height: 100px; } .choosing .prompt-text { display: none; }
 .fix-bar .fix-says { color: var(--text-2); font-size: 15px; font-weight: 600; }
 .fix-says:empty { display: none; }
+.fix-hear { display: flex; align-items: center; gap: 5px; margin-right: 14px; }
+.fix-hear > span { color: var(--text-2); font-size: 13px; font-weight: 600; margin-right: 3px; }
+.fix-hear[hidden] { display: none; }
+.fix-bar > div:empty { display: none; }
+.fix-bar .choice { flex: 1; margin: 0; }
 .fix-bar .yours { color: var(--bad); } .fix-bar .line { color: var(--ok); }
-.fix-bar b { min-width: 48px; text-align: center; }
+.fix-bar > div > b { min-width: 48px; text-align: center; }
 /* The line's words not heard, and the ones heard. */
 .to-say, .said { --tint: var(--ok-soft); color: var(--ok); background: var(--tint); border-radius: 6px; box-shadow: 0 0 0 4px var(--tint);
                  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.to-say { text-decoration: line-through; }
 .said { --tint: var(--bad-soft); color: var(--bad); cursor: pointer; }
 .said:hover { outline: 1px solid var(--bad); }
 .prompt-state { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--warn); }
@@ -635,7 +656,7 @@ input[type=range] { accent-color: var(--accent); width: 100%; }
 <body>
 <header class="topbar">
   <button class="btn ghost icon hidden" id="railToggle" title="Scenes" aria-label="Show the scene list"></button>
-  <div class="brand"><span class="logo" id="brandLogo"></span><span class="word">Dubbing Station</span><span class="version" title="The version of this page">v35</span></div>
+  <div class="brand"><span class="logo" id="brandLogo"></span><span class="word">Dubbing Station</span><span class="version" title="The version of this page">v37</span></div>
   <div class="crumbs" id="crumbs"></div>
   <div class="top-actions">
     <div class="job-actions hidden" id="jobActions">
@@ -718,11 +739,11 @@ input[type=range] { accent-color: var(--accent); width: 100%; }
       <div class="setup-row">
         <div class="state" id="voiceState"></div>
         <div class="body">
-          <div class="title">Example voice <span class="sub">(optional)</span></div>
+          <div class="title">Pronunciation voice <span class="sub">(optional)</span></div>
           <div class="sub" data-says="voice"></div>
           <div class="bar-track hidden" data-bar="voice"><div class="bar-fill"></div></div>
         </div>
-        <label class="switch"><input type="checkbox" data-switch="voice" aria-label="Example voice"><span class="knob"></span></label>
+        <label class="switch"><input type="checkbox" data-switch="voice" aria-label="Pronunciation voice"><span class="knob"></span></label>
       </div>
       <div class="setup-row">
         <div class="state" id="followState"></div>
@@ -780,13 +801,13 @@ input[type=range] { accent-color: var(--accent); width: 100%; }
           <button class="btn icon" id="keyShow" type="button" title="Show or hide the key" aria-label="Show or hide the key"></button></div>
         <div class="sub" style="margin-top:8px;color:var(--text-2);font-size:12.5px">Stays in this browser only.
           <a id="keyHelp" href="https://www.assemblyai.com/dashboard/api-keys" target="_blank" rel="noopener">Get a free key</a></div>
-        <div class="set-row"><div class="lbl"><b>Cut retakes at once</b><span>A part the check finds read twice is cut with one click (Undo brings it back). Off: the click only selects it on the waveform.</span></div>
+        <div class="set-row"><div class="lbl"><b>Cut what was said twice in one click</b><span>What the check finds said twice goes when you click it (Undo brings it back). Off: the click only selects it on the waveform.</span></div>
           <label class="switch"><input type="checkbox" id="optCutRetakes"><span class="knob"></span></label></div>
         <div class="set-row"><div class="lbl"><b>Show the written words</b><span>In the result, the text's words that were not heard stay, struck out. Off: only what was heard.</span></div>
           <label class="switch"><input type="checkbox" id="optWritten"><span class="knob"></span></label></div>
-        <div class="set-row"><div class="lbl"><b>Example voice</b><span data-says="voice"></span>
+        <div class="set-row"><div class="lbl"><b>Pronunciation voice</b><span data-says="voice"></span>
             <div class="bar-track hidden" data-bar="voice"><div class="bar-fill"></div></div></div>
-          <label class="switch"><input type="checkbox" data-switch="voice" aria-label="Example voice"><span class="knob"></span></label></div>
+          <label class="switch"><input type="checkbox" data-switch="voice" aria-label="Pronunciation voice"><span class="knob"></span></label></div>
       </div>
       <div class="set-group">
         <h4>Recording</h4>
@@ -1680,6 +1701,10 @@ const SIGNS = [['%', 'per ?cent|por ?cento|por ?ciento'], ['R$', 'reais|real'], 
   ['£', 'pounds?|libras?'], ['¥', 'yen|ienes?|yenes?']].map(([sign, names]) => [sign, new RegExp(`^(${names})(?= |$)`, 'i')]);
 const SIGN_REACH = 2;
 function asWritten(text, hearing, charBased) {
+  // Each time by itself where something was said twice: only one of them stands for the line's words.
+  const {words: all} = hearing, cuts = triesOut(text, all.map(([word]) => word), charBased);
+  if (cuts.length) return hearingOf([wordsLeft(all, cuts), ...cuts.map(cut => [...all.keys()].slice(...cut))]
+    .flatMap(its => asWritten(text, hearingOf(its.map(k => all[k])), charBased).words).sort((a, b) => a[1] - b[1]));
   hearing = quantitiesAsWritten(text, hearing, charBased);
   const words = hearing.words.map(word => word.slice()), toks = wordTokens(words, charBased);
   let dels = [], sign = null;   // the line's words not heard since the last one that was; the word with a sign before it, and how far back
@@ -1852,6 +1877,25 @@ function pastComments(line, toks, read, charBased) {
   });
   return read;
 }
+// A slow reading that keeps its last few answers: the card asks the same ones again and again.
+function lately(most, read) {
+  const kept = new Map();
+  return (...asked) => {
+    const key = JSON.stringify(asked);
+    if (!kept.has(key)) {
+      if (kept.size === most) kept.delete(kept.keys().next().value);
+      kept.set(key, read(...asked));
+    }
+    return kept.get(key);
+  };
+}
+// A line, what was heard of it, and the reading that follows it, going back where it was said again.
+function followHeard(text, transcript, charBased) {
+  const line = tokenStream(text, charBased), toks = tokenStream(transcript, charBased);
+  // Of two readings as good, the one that goes back, or on, to where a sentence begins.
+  const less = i => line[i]?.begins ? 0.25 : 0, goBack = i => (charBased ? GO_BACK_LETTERS : GO_BACK) - less(i);
+  return {line, toks, read: pastComments(line, toks, followLine(line, toks, charBased, {goBack, skip: (count, i) => skipCost(count, charBased) - less(i)}), charBased)};
+}
 // Retakes: mid-take, the narrator says something wrong, or not as they like it,
 // and reads the last words again, maybe more than once. The last try stays, even
 // when one before it matched the line a little better (a word heard as another was said),
@@ -1867,11 +1911,8 @@ function pastComments(line, toks, read, charBased) {
 // what it leaves is what those before it are compared with. A cut takes no word of the
 // line that is said nowhere else, but one or two when no try is whole: paragraphs read
 // out of order are no retakes. Up to a quarter of a long one may be heard as others in what stays.
-function findRetakes(text, transcript, charBased) {
-  const line = tokenStream(text, charBased), toks = tokenStream(transcript, charBased);
-  // Of two readings as good, the one that goes back, or on, to where a sentence begins.
-  const less = i => line[i]?.begins ? 0.25 : 0, goBack = i => (charBased ? GO_BACK_LETTERS : GO_BACK) - less(i);
-  const read = pastComments(line, toks, followLine(line, toks, charBased, {goBack, skip: (count, i) => skipCost(count, charBased) - less(i)}), charBased);
+const findRetakes = lately(24, (text, transcript, charBased) => {
+  const {line, toks, read} = followHeard(text, transcript, charBased);
   const few = charBased ? FEW_LETTERS : FEW, span = (from, to) => Array.from({length: Math.max(0, to - from)}, (_, n) => from + n);
   const isOver = upTo => line[upTo]?.begins ?? true;   // read to a sentence's end
   let cuts = [];
@@ -1885,6 +1926,9 @@ function findRetakes(text, transcript, charBased) {
     // The same words right before both tries, which are not the line's (heard
     // wrong both times), are their beginning.
     while (from > 0 && toks[from - 1].canon === toks[to - 1].canon && !isRead(read[from - 1])) { from--; to--; }
+    // So is one word heard as another each time, where the sentence begins and the try before was over.
+    if (from > 0 && to - from > 1 && line[upTo - 2]?.begins && read[from - 1].kind === OTHER && read[from - 1].upTo === upTo - 1 &&
+        !isRead(read[to - 1]) && isOver(read[to - 2].upTo) && toks[from - 1].starts && toks[to - 1].starts) { from--; to--; }
     if (isCut(from)) continue;
     // What a cut takes of the line (`all`), and what of it is not said, or as written, in what stays.
     const tell = cut => {
@@ -1905,13 +1949,13 @@ function findRetakes(text, transcript, charBased) {
       if (line[upTo - 1].begins || wordsSaid(line, toks, read, span(back, end)).right.size >= few)
         ways.push(tell({from: at, to: end, stays: Math.max(from, read.findLastIndex((step, k) => k < at && step.upTo === upTo))}));
     }
-    // The last one stays, unless another way has more of the words said, or a few more as written.
+    // The last one stays, unless another way has more of the words said, or a few more as written, and none fewer as written.
     const sentences = span(upTo, Math.max(upTo, ...ends) + 1), misses = said => sentences.filter(i => !said.has(i)).length;
     let best = {missing: Infinity, cost: Infinity};
     for (const {cut, all, stays, lost, gone} of ways) {
       const missing = misses(stays.said), cost = missing * (few - 1) + misses(stays.right);
       if (gone.length && !(lost.length < few && gone.length * (gone.length < few ? 2 : 4) < all.size)) continue;
-      if (cost <= best.cost - (missing < best.missing ? 1 : few)) best = {cut, missing, cost};
+      if (misses(stays.right) <= misses(ways[0].stays.right) && cost <= best.cost - (missing < best.missing ? 1 : few)) best = {cut, missing, cost};
     }
     if (best.cut) cuts = [best.cut, ...cuts.filter(({from}) => from >= best.cut.to)];
   }
@@ -1927,8 +1971,15 @@ function findRetakes(text, transcript, charBased) {
       cuts.push({from, to, stays: read.findLastIndex((step, k) => k < from && step.upTo === first + 1)});
   });
   cuts.sort((a, b) => a.from - b.from);
-  return isElsewhere(diffOps(text, transcript, charBased, [], cuts)) ? [] : cuts;
-}
+  if (!cuts.length || isElsewhere(diffOps(text, transcript, charBased, [], cuts))) return [];
+  // With one between them gone, two more can be left that say the same.
+  const words = transcript.split(' '), at = wordsAt(words, charBased), isLeft = [...toks.keys()].filter(k => !isCut(k)), left = new Set(isLeft.map(k => at[k]));
+  for (const {from, to, stays} of findRetakes(text, words.filter((_, k) => left.has(k)).join(' '), charBased)) {
+    const its = {from: isLeft[from], to: isLeft[to - 1] + 1, stays: isLeft[stays]};
+    cuts = [...cuts.filter(one => one.from < its.from || one.to > its.to).map(one => isCut(one.stays, [its]) ? {...one, stays: its.stays} : one), its];
+  }
+  return cuts.sort((a, b) => a.from - b.from);
+});
 // Where a sentence of the scene is cut, from the heard words' [start, end] times:
 // in the pause before the word k. Where two clips meet between those words
 // (`joins`), it is cut right there, or a sliver of silence would stay as a clip:
@@ -2186,13 +2237,36 @@ function hearSentences(text, paras, heard, charBased, retakes = []) {
 const sentencesOfPara = ({start, end}, sentences) => sentences.filter(one => one.start >= start && one.start < end);
 // The retakes, paragraphs and sentences of a scene, worked out once per text and
 // transcript: the card redraws as the narrator types, and the scene list repaints often.
-const retakeCache = new WeakMap();
+const retakeCache = new WeakMap(), twiceCache = new WeakMap();
 function sceneRetakes(scene) {
   const hit = retakeCache.get(scene);
   if (hit && hit.text === scene.text && hit.transcript === scene.transcript) return hit.retakes;
   const retakes = scene.transcript ? findRetakes(scene.text, scene.transcript, jobCharBased()) : [];
   retakeCache.set(scene, {text: scene.text, transcript: scene.transcript, retakes});
   return retakes;
+}
+// Which of them there is something to choose in (`asks`, as `scene.choices` has it, with no
+// take: it is all in the scene; `tries`: what goes there, [from, to) of the heard tokens),
+// and the others, `cuts`, that one click cuts. While the narrator types it stays as it was, by
+// the same heard words: working it out at every key would make the typing wait.
+function sceneTwice(scene) {
+  const retakes = sceneRetakes(scene), {text, transcript} = scene;
+  if (!retakes.length || scene.status === 'override' || !VERDICTS.includes(scene.status)) return {asks: [], tries: [], cuts: []};
+  const hit = twiceCache.get(scene);
+  if (hit && hit.transcript === transcript && (hit.retakes === retakes || scene.view.editing && scene.view.typed)) return hit;
+  const charBased = jobCharBased(), words = transcript.split(' '), sentences = sentencesOf(text).map(([start, end]) => text.slice(start, end));
+  const asks = twiceToHear(text, words, charBased), at = wordsAt(words, charBased), isAsked = ({from}) => asks.some(({cuts}) => isAmong(at[from], cuts));
+  const twice = {transcript, retakes, cuts: retakes.filter(one => !isAsked(one)), tries: retakes.filter(isAsked).map(({from, to}) => [from, to]),
+                 asks: asks.map(({at: [from, to]}) => ({at: from, sentences: sentences.slice(from, to), takes: []}))};
+  twiceCache.set(scene, twice);
+  return twice;
+}
+// All there is to choose in a scene: one question for the same sentences.
+function openChoices(scene) {
+  const {asks} = sceneTwice(scene), {choices} = scene;
+  if (!asks.length) return choices;
+  const places = choices.map(one => placeOfChoice(scene, one));
+  return [...choices, ...asks.filter(({at, sentences}) => !places.some(([from, to]) => from < at + sentences.length && to > at))];
 }
 // What the last check heard of each paragraph (`hearParagraphs`), kept like the
 // retakes; null when no check backs the scene's audio.
@@ -2441,6 +2515,285 @@ function placeOf({places, right}, theirs, old, a, b) {
   return [wordAt(from), from < to ? theirs[to - 1].word + 1 : wordAt(from)];
 }
 
+// How the line was read (`words`: [text, start, end] each), a place per word of it, and one
+// at its end: `begins`, the heard word it begins at, those too many right before it among
+// them; `missed`, not heard as written; `more`, how many are too many there, `between` those
+// that stand between two sentences, `tries` how many are of a try that goes; `apart`, whether a cut can go before it: not inside a heard word,
+// nor among words heard as others. What is too many between two sentences is of the one it
+// was said closer to. `gap`: the pause before a heard word, in seconds.
+function readAlong(text, words, charBased, gap = k => k ? words[k][1] - words[k - 1][2] : 0) {
+  const heard = hearingOf(words).text, line = tokenStream(text, charBased), toks = wordTokens(words, charBased);
+  const places = Array.from({length: line.length + 1}, () => ({begins: null, missed: false, more: 0, between: 0, tries: 0, apart: true}));
+  const ops = diffOps(text, heard, charBased, [], findRetakes(text, heard, charBased)), wordAt = at => toks[at]?.word ?? words.length;
+  let at = 0, next = 0, dels = 0, inss = [];
+  const close = () => {   // a run not heard as written, up to the line's word `at`: `dels` of its words, `inss` heard
+    const from = at - dels, after = next + inss.length, [first] = inss, tries = inss.filter(op => op.retake).length;
+    const isBefore = !!first && !dels && from > 0 && (first.retake ? first.retake === 'before'
+      : from === line.length || line[from].begins && gap(wordAt(next)) <= gap(wordAt(after)));
+    const its = places[from - isBefore];
+    its[!dels && (!from || from === line.length || line[from].begins) ? 'between' : 'more'] += Math.max(0, inss.length - tries - dels);
+    its.tries += tries;
+    places[from].begins ??= isBefore ? after : next;
+    for (let k = from; k < at; k++) Object.assign(places[k], {missed: true, ...k > from && {begins: after, apart: !inss.length}});
+    [next, dels, inss] = [after, 0, []];
+  };
+  ops.forEach((op, k) => {
+    if (op.kind === 'ins') { inss.push(op); return; }
+    if (op.kind === 'del') { at += op.nScript; dels += op.nScript; return; }
+    close();
+    places[at].begins ??= next;
+    next = ops.slice(k + 1).find(one => one.at !== undefined)?.at ?? toks.length;
+    for (let n = 1; n < op.nScript; n++) Object.assign(places[at + n], {begins: next, apart: false});
+    at += op.nScript;
+  });
+  close();
+  return places.map(place => ({...place, begins: wordAt(place.begins), apart: place.apart && wordAt(place.begins) !== wordAt(place.begins - 1)}));
+}
+const mistakesIn = places => places.reduce((sum, {missed, more, between, tries}) => sum + missed + more + between + tries, 0);
+// Whether its words are not right. Those between two sentences are of none, and can be cut out.
+const anyWrong = places => places.some(({missed, more, tries}) => missed || more || tries);
+// The scene's words with a take's parts (`takeParts`) in them, in order: k, one of the
+// scene's, or ~k, one of the take's.
+function withParts(parts, count) {
+  const out = [];
+  let at = 0;
+  const upTo = end => { for (; at < end; at++) out.push(at); };
+  for (const {from, to, said} of [...parts].sort((x, y) => x.from - y.from)) {
+    upTo(from);
+    for (const [first, last] of said) for (let k = first; k < last; k++) out.push(~k);
+    at = Math.max(at, to);
+  }
+  upTo(count);
+  return out;
+}
+// The other way round.
+function partsOf(list, count) {
+  const parts = [];
+  let at = 0, said = [];
+  for (const k of [...list, count]) {
+    const runs = said.at(-1);
+    if (k < 0) {
+      if (runs && runs[1] === ~k) runs[1]++;
+      else said.push([~k, ~k + 1]);
+      continue;
+    }
+    if (said.length || k > at) parts.push({from: at, to: k, said});
+    [at, said] = [k + 1, []];
+  }
+  return parts;
+}
+// A scene as it is and with a take's parts in it: the words of each, and how the line is read
+// in it. Where the two meet, the scene's own pause stays (`putParts`).
+const SEAM = 0.3;   // s, at the scene's ends
+function bothReadings(text, old, said, parts, charBased) {
+  const pauseBefore = n => n > 0 && n < old.length ? old[n][1] - old[n - 1][2] : SEAM;
+  return [old.map((_, k) => k), withParts(parts, old.length)].map(list => {
+    const words = list.map(k => k < 0 ? said[~k] : old[k]);
+    const gap = k => list[k] < 0 && list[k] === list[k - 1] - 1 ? words[k][1] - words[k - 1][2]
+      : pauseBefore(list[k] >= 0 ? list[k] : list[k - 1] >= 0 ? list[k - 1] + 1 : 0);
+    return {list, gap, places: readAlong(text, words, charBased, gap)};
+  });
+}
+// Two readings (`bothReadings`) of the line cut at the same places: its sentences, [from, to)
+// each time, those that run into one another together, as are those `asOne`.
+function spansApart(both, ends, asOne = []) {
+  const spans = [];
+  let from = 0;
+  for (let to = 1; to < ends.length; to++) {
+    if (to < ends.length - 1 && !both.every(({places}) => places[ends[to]].apart) || asOne.some(([a, b]) => to > a && to < b)) continue;
+    spans.push([from, to]);
+    from = to;
+  }
+  return spans;
+}
+// Whether a word that was right is wrong now, or has more too many with it, where nothing was wrong.
+const isWorse = (is, k, was) => !was[k].missed && (is.missed || is.more > was[k].more && !(k && was[k - 1].missed));
+const wordsTo = (text, charBased) => [0, ...sentencesOf(text).map(([, end]) => tokenStream(text.slice(0, end), charBased).length)];
+// What of a take goes in at once (`lands`, parts as `takeParts` has them), and the sentences,
+// [from, to) each, the narrator is asked about (`asks`): they were read, to their end, and with
+// the take a word that was right is wrong, or more are too many where nothing was wrong. The
+// rest of the take does not wait for that, and a sentence it does not say stays as it is.
+// Sentences that run into one another go together. `open`: those there is a choice for
+// already, where only what has nothing wrong goes in; `right`, which of them have nothing wrong now.
+// `asOne`: those there is one answer for.
+function weighTake(text, old, said, parts, charBased, open = [], asOne = []) {
+  const [before, now] = bothReadings(text, old, said, parts, charBased), ends = wordsTo(text, charBased);
+  const heard = hearingOf(old).text, tries = findRetakes(text, heard, charBased);
+  const sentences = hearSentences(text, hearParagraphs(text, heard, tries, charBased), heard, charBased, tries);
+  const isRead = ({toRead}, k) => !toRead || !before.places[ends[k + 1] - 1].missed;
+  const asks = [], list = [], after = [], put = [];   // `put`: the sentences with something of the take in them
+  let stays = false;
+  for (const [from, to] of spansApart([before, now], ends, asOne)) {
+    const [low, high] = [ends[from], ends[to]], isLast = to === ends.length - 1;
+    const [was, is] = [before, now].map(({places}) => places.slice(low, high));
+    const [mine, its] = [before, now].map(({list, places}) => list.slice(from ? places[low].begins : 0, isLast ? list.length : places[high].begins));
+    const isSaid = its.some(k => k < 0);
+    // Of several that run into one another, only what is wrong in one the take says is held against it.
+    const meets = ([a, b]) => a < to && b > from, isOne = asOne.some(meets), says = k => now.list.slice(now.places[ends[k]].begins, now.places[ends[k + 1]].begins).some(one => one < 0);
+    const isAsked = isSaid && (open.some(meets) ? sentences.some((_, k) => meets([k, k + 1]) && (isOne || says(k)) && anyWrong(now.places.slice(ends[k], ends[k + 1])))
+      : sentences.some((one, k) => k >= from && k < to && isRead(one, k)) && is.some((one, k) => isWorse(one, k, was)));
+    const goes = isSaid && !isAsked;
+    if (isAsked) asks.push([from, to]);
+    if (goes) for (let k = from; k < to; k++) put.push(k);
+    stays ||= !goes && mine.join() !== its.join();
+    list.push(...goes ? its : mine);
+    after.push(...goes ? is : was);
+  }
+  const lands = stays ? partsOf(list, old.length) : parts;
+  return {lands: lands.some(({said}) => said.length) ? lands : [], asks,
+          right: open.flatMap(([a, b], n) => put.some(k => k >= a && k < b) && !anyWrong(after.slice(ends[a], ends[b])) ? [n] : [])};
+}
+// The ways the sentences [from, to) can be with a take that was not better in all of them, as
+// parts: as it says them, and the right ones of both, or null when that is no better than one
+// of the two. It goes from one to the other as few times as it can, in the longest pauses.
+function waysOf(text, old, said, parts, [from, to], charBased) {
+  const both = bothReadings(text, old, said, parts, charBased), ends = wordsTo(text, charBased), [low, high] = [ends[from], ends[to]], last = to === ends.length - 1;
+  const [before, now] = both, begins = ({list, places}, k) => k === low && !from ? 0 : k === high && last ? list.length : places[k].begins;
+  const piece = (one, a, b) => one.list.slice(begins(one, a), begins(one, b));
+  const partsWith = list => partsOf([...before.list.slice(0, begins(before, low)), ...list, ...before.list.slice(begins(before, high))], old.length);
+  const pause = ({gap, list, places}, k) => places[k].begins > 0 && places[k].begins < list.length ? Math.max(0, gap(places[k].begins)) : SEAM;
+  let best = [{cost: 0, cuts: [[0, low]]}, {cost: 0, cuts: [[1, low]]}];   // up to a word of the line, ending in the one or the other
+  for (let k = low; k < high; k++) {
+    const change = both.every(({places}) => places[k].apart) ? 1 + 4 * (1 - Math.min(SEAM, ...both.map(one => pause(one, k))) / SEAM) : Infinity;
+    best = best.map((stay, n) => {
+      const other = best[1 - n], goes = k > low && other.cost + change < stay.cost, {cost, cuts} = goes ? {cost: other.cost + change, cuts: [...other.cuts, [n, k]]} : stay;
+      return {cost: cost + 100 * mistakesIn([both[n].places[k]]), cuts};
+    });
+  }
+  const {cuts} = best[0].cost <= best[1].cost ? best[0] : best[1], ofIt = cuts.map(([n, a], k) => [both[n], a, cuts[k + 1]?.[1] ?? high]);
+  const mistakes = ofIt.reduce((sum, [{places}, a, b]) => sum + mistakesIn(places.slice(a, b)), 0);
+  const isBetter = both.every(({places}) => mistakes < mistakesIn(places.slice(low, high)));
+  return [partsWith(piece(now, low, high)), isBetter ? partsWith(ofIt.flatMap(one => piece(...one))) : null];
+}
+
+const isAmong = (k, ranges) => ranges.some(([from, to]) => k >= from && k < to);
+function runsOf(list) {
+  const runs = [];
+  for (const k of list) if (runs.length && runs.at(-1)[1] === k) runs.at(-1)[1]++; else runs.push([k, k + 1]);
+  return runs;
+}
+// Which of the `words` each heard token is in.
+const wordsAt = (words, charBased) => wordTokens(words.map(word => [word]), charBased).map(({word}) => word);
+// What `findRetakes` cuts of the heard `words`, as [from, to) of them, and the words that stay without some of it.
+function triesOut(text, words, charBased) {
+  const at = wordsAt(words, charBased);
+  return findRetakes(text, words.join(' '), charBased).map(({from, to}) => [at[from], at[to] ?? words.length]);
+}
+const wordsLeft = (words, cuts) => [...words.keys()].filter(k => !isAmong(k, cuts));
+// The heard words ([text, start, end] each) without what was said twice, but for what stays of it: indexes into `words`.
+const lastTimes = (text, words, charBased) => wordsLeft(words, triesOut(text, words.map(([word]) => word), charBased));
+// Each try of what was said twice in the heard `words`, by itself: a stretch that goes (one of
+// `cuts`, by `triesOut`) can hold a few, one in another, and a new one begins where the reading
+// goes back. As {its, reads}: its words, as a map to how far the line is read with each, and
+// the line's words it says, [first, last). A sentence with only a few words wrong, or left out,
+// at its beginning or end is a whole one; any other words there are what the narrator said
+// between two tries, or two sentences.
+function triesIn(text, words, cuts, charBased) {
+  const {read} = followHeard(text, words.join(' '), charBased), wordAt = wordsAt(words, charBased), few = charBased ? FEW_LETTERS : FEW, ends = wordsTo(text, charBased);
+  const tries = [], parts = [], used = new Set();   // `parts`: the sentences each says, from one word heard as written to another
+  const look = (from, to) => {
+    const inner = triesOut(text, words.slice(from, to), charBased).map(cut => cut.map(k => k + from));
+    let part = null, between = [];
+    for (const k of wordAt.keys()) {
+      if (wordAt[k] < from || wordAt[k] >= to || isAmong(wordAt[k], inner)) continue;
+      if (!isRead(read[k])) { between.push(k); continue; }
+      const {upTo} = read[k], isOn = part && upTo > part.last, sentence = ends.findIndex(end => end >= upTo);
+      if (!isOn) tries.push({its: new Map(), reads: null});
+      if (isOn && part.sentence === sentence) part.toks.push(...between);
+      else parts.push(part = {one: tries.at(-1), sentence, toks: [], first: upTo - 1, last: upTo});
+      part.toks.push(k);
+      part.last = upTo;
+      between = [];
+    }
+    inner.forEach(cut => look(...cut));
+  };
+  cuts.forEach(cut => look(...cut));
+  for (const {toks} of parts) for (const k of toks) used.add(k);
+  // The words next to it, at most so many, that go and are of no other one.
+  const nextTo = (k, by, most) => {
+    const its = [];
+    while (its.length < most && read[k += by] && !isRead(read[k]) && !used.has(k) && isAmong(wordAt[k], cuts)) { its.push(k); used.add(k); }
+    return its;
+  };
+  for (const {one, sentence, toks, first, last} of parts.sort((a, b) => a.toks[0] - b.toks[0])) {
+    const begins = ends[sentence - 1], end = ends[sentence], most = Math.min(few, toks.length - 1), isBegun = first - begins <= most, isOver = end - last <= most;
+    const before = isBegun ? nextTo(toks[0], -1, first - begins).reverse() : [], after = isOver ? nextTo(toks.at(-1), 1, end - last) : [];
+    let at = first - before.length;
+    for (const k of [...before, ...toks, ...after]) {
+      if (!toks.includes(k)) at++; else if (isRead(read[k])) at = read[k].upTo;
+      if (!one.its.has(wordAt[k])) one.its.set(wordAt[k], at);
+    }
+    one.reads = [one.reads ? one.reads[0] : isBegun ? begins : first, isOver ? end : last];
+  }
+  return tries;
+}
+// What was said more than once in the heard `words`, by the sentences of the line, [from, to),
+// that can be cut apart (`at`), as {at, isShort, isAsked, times, stays, cuts}. `isAsked`: the narrator
+// has to hear it before any goes, as a try has a word right that is wrong in the one that
+// stays, and has no more mistakes than it, or the right parts of both have fewer. `times`: each
+// time it was said, in order, as {its, reads} (`triesIn`, `its` a list), `isAsked` those to
+// hear, and one with `stays`, where the one that stays is. A few words given up are no time
+// where another try has them right. `isShort`: a sentence is in it only as it is too short. `cuts`: what goes of `words` with the answer; of what is
+// cut together, that is all there is no question about. When it was said does not count: the
+// same words always ask the same.
+const saidTwiceIn = lately(4, (text, words, charBased) => {
+  const cuts = triesOut(text, words, charBased), tries = cuts.length ? triesIn(text, words, cuts, charBased) : [];
+  if (!tries.length) return [];
+  const heard = words.map(word => [word, 0, 0]), ends = wordsTo(text, charBased), stay = wordsLeft(words, cuts), last = stay.map(k => heard[k]);
+  const places = readAlong(text, last, charBased);
+  // Read with it instead, unless all its sentences are right already: most of the time.
+  for (const one of tries) {
+    const [first, end] = one.reads, isRight = !places.slice(ends.findLast(k => k <= first), ends.find(k => k >= end) + 1).some(({missed, more}) => missed || more);
+    one.with = isRight ? null : bothReadings(text, last, heard, [tryPart(places, {...one, its: [...one.its.keys()]})], charBased)[1].places;
+  }
+  // One too short for the reading to go back to it goes with the one before it: left alone, its try would be lost before that one.
+  const shorts = ends.flatMap((end, k) => k > 1 && end - ends[k - 1] < (charBased ? FEW_LETTERS : FEW) && tries.some(({reads: [a, b]}) => a < ends[k - 1] && b > ends[k - 1]) ? [[k - 2, k]] : []);
+  const spans = spansApart([places, ...tries.flatMap(one => one.with ? [one.with] : [])].map(places => ({places})), ends, shorts), spanOf = new Map();
+  const said = spans.flatMap(([from, to]) => {
+    // Not the sentences at its ends that nothing was read of.
+    const isUnread = k => places.slice(ends[k], ends[k + 1]).every(({missed}) => missed) && !tries.some(({reads: [a, b]}) => a < ends[k + 1] && b > ends[k]);
+    while (from < to && isUnread(from)) from++;
+    while (from < to && isUnread(to - 1)) to--;
+    const at = [from, to], [low, high] = at.map(k => ends[k]), was = places.slice(low, high);
+    const its = tries.flatMap(one => {
+      const mine = [...one.its].filter(([, upTo]) => upTo > low && upTo <= high).map(([k]) => k);
+      return mine.length ? [{its: mine, reads: [Math.max(low, one.reads[0]), Math.min(high, one.reads[1])], with: one.with}] : [];
+    });
+    if (!its.length) return [];
+    const has = ({with: places, reads: [a, b]}, {reads: [from, to]}) => places && a <= from && b >= to && b - a > to - from && !anyWrong(places.slice(from, to));
+    const times = its.filter(one => !its.some(other => has(other, one))).map(one => {
+      const is = one.with && one.with.slice(low, high);
+      return {its: one.its, reads: one.reads, isAsked: !!is && was.some((place, k) => isWorse(place, k, is)) &&
+        (mistakesIn(is) <= mistakesIn(was) || !!waysOf(text, last, heard, [tryPart(places, one)], at, charBased)[1])};
+    });
+    const stays = [stay[places[low].begins] ?? words.length, (stay[places[high].begins - 1] ?? words.length) + 1];
+    const one = {at, isShort: shorts.some(([a]) => a >= from && a < to), times: [...times, {its: [stays[0]], stays: true}].sort((a, b) => a.its[0] - b.its[0]), stays, isAsked: times.some(({isAsked}) => isAsked), cuts: []};
+    for (const {its: mine} of its) for (const k of mine) spanOf.set(k, one);
+    return [one];
+  });
+  for (const [from, to] of cuts) {
+    const range = [...words.keys()].slice(from, to), its = range.map(k => spanOf.get(k)), all = new Set(its.filter(Boolean));
+    // What is of no try goes with the one before it.
+    its.forEach((one, n) => { its[n] = one || its[n - 1] || its.find(Boolean); });
+    for (const one of all) one.cuts.push(...runsOf(range.filter((_, n) => its[n] === one || one.isAsked && !its[n].isAsked)));
+  }
+  return said;
+});
+const twiceToHear = (...heard) => saidTwiceIn(...heard).filter(({isAsked}) => isAsked);
+// A try as a part of a take (`takeParts`), for words read so (`readAlong`) without it.
+function tryPart(places, {its, reads: [first, last]}) {
+  const from = places[first].begins;
+  return {from, to: Math.max(from, places[last].begins), said: runsOf(its)};
+}
+// The parts for words without the tries, as they are for all the words: `kept` is which of those
+// stayed, and `goes` the tries that go. One that is still to choose stays where it is.
+const partsAmong = (parts, kept, count, goes = []) => parts.flatMap(({from, to, said}) => {
+  const at = kept[from] ?? count;
+  if (from === to) return [{from: at, to: at, said}];
+  const its = new Set(kept.slice(from, to)), all = Array.from({length: kept[to - 1] + 1 - at}, (_, n) => at + n);
+  return runsOf(all.filter(k => its.has(k) || isAmong(k, goes))).map(([from, to], n) => ({from, to, said: n ? [] : said}));
+});
+
 // How many of the line's words an op shows (none: a contraction's tail), and
 // what stays of the text between two words when the words around it go.
 const wordsShown = op => op.display ? op.display.split(' ').filter(Boolean).length : 0;
@@ -2680,7 +3033,7 @@ const savedWaiting = ({clips, view: {waiting}}) => waiting && waiting.clips === 
 const savedComing = scene => [...unusable, ...freshOf(scene)].filter(take => take.scene === scene && take.raw)
   .map(({name, text, span, was, covers, seconds, peaks, raw}) => ({name, text, span, was, covers, seconds, peaks, raw}));
 function sessionMeta() {
-  const used = new Set(state.flat().flatMap(scene => scene.clips.map(c => c.src)));
+  const used = new Set(state.flat().flatMap(scene => takesIn(scene).map(c => c.src)));
   return {
     ts: Date.now(),
     exported,
@@ -2692,7 +3045,8 @@ function sessionMeta() {
       status: scene.status === 'unchecked' && scene.view.later ? 'working' : scene.status,
       ratio: scene.ratio, transcript: scene.transcript,
       checked: !!scene.checked, readAs: scene.readAs, keptGaps: scene.keptGaps,
-      clips: savedClips(scene.clips), waiting: savedWaiting(scene), coming: savedComing(scene),
+      clips: savedClips(scene.clips), choices: scene.choices.map(one => ({...one, takes: savedClips(one.takes)})),
+      waiting: savedWaiting(scene), coming: savedComing(scene),
     }))),
     sources: [...used].map(sha => {
       const src = sources.get(sha);
@@ -2792,6 +3146,12 @@ function clipOffsets(clips) {
 }
 // Where each begins, and at last the scene's end.
 const joinsOf = clips => [...clipOffsets(clips), sceneLength(clips)];
+// All that is recorded of a scene: its clips, and the takes the narrator has yet to choose from (`choices`).
+const takesIn = ({clips, choices = []}) => [...clips, ...new Map(choices.flatMap(({takes}) => takes.map(take => [take.src, take]))).values()];
+// A scene is never without clips while it has takes to choose from: they are its clips then,
+// each once, the oldest first.
+const withClips = ({clips, choices}) => clips.length || !choices.length ? {clips, choices} : {clips: takesIn({clips, choices}).reverse(), choices: []};
+const isSameSound = (...lists) => new Set(lists.map(list => list.map(({src, start, end}) => [src, start, end]).join())).size === 1;
 // Whether the sound just goes on from a clip to the next one: a clip split by hand.
 const playsOn = (clip, next) => next.src === clip.src && next.start === clip.end;
 // The joins where it does not. A split can be in the middle of a word, so it is no place to cut.
@@ -2833,6 +3193,8 @@ function cutRange(clips, a, b) {
   }
   return out;
 }
+// Only what plays in scene time [a, b).
+const stretchOf = (clips, a, b) => cutRange(cutRange(clips, b, Infinity), 0, a);
 // Clips in the place of scene time [a, b); between the clips, or the two
 // halves of one, that meet there when a = b.
 function putClips(clips, a, b, ...put) {
@@ -3161,6 +3523,20 @@ function wordCut(sound, rate, words, k, side) {
   for (let at = from; side * at <= side * last; at += side) if (isQuiet(sound, at)) return between(at) / rate;
   return quietest(sound, between(Math.min(from, last) - TIMES_OFF * rate), between(Math.max(from, last) + TIMES_OFF * rate)) / rate;
 }
+// Where the heard `words` [first, last] are, to be played: [from, to) in seconds, from
+// the end of the word before to the start of the one after. Those say it best: what
+// went wrong may have been heard with the wrong times, or in part. A voice between
+// them that was heard as no word is played too; a pause is not, but for AIR of it.
+const AIR = 0.1;   // s
+function partSaid(sound, rate, words, first, last) {
+  return [[first, -1], [last, 1]].map(([k, side]) => {
+    const start = side < 0, next = words[k + side], own = side * words[k][start ? 1 : 2];
+    const far = Math.max(own, side * (next ? next[start ? 2 : 1] : start ? 0 : sound.voice.length / rate)), edge = Math.round(side * far * rate);
+    const sounds = soundsFrom(edge, Math.round(midOf(words[k]) * rate), WORD_PAUSE * rate, at => sound.voice[at]).filter(({steps}) => steps > TICK * rate);
+    if (sounds.length > 1 && next && Math.abs(sounds[0].last - edge) <= TIMES_OFF * rate) sounds.shift();   // the rest of the word next to it
+    return side * Math.min(far, Math.max(own, sounds.length ? side * sounds[0].first / rate : own) + AIR);
+  });
+}
 // Where clips meet (`joins`) between the heard word k and the one before it, the first
 // such place (`side` 0) or the last (-1): at the scene's ends too.
 const joinAt = (joins, words, k, side) => !k ? 0 : k === words.length ? joins.at(-1)
@@ -3188,27 +3564,44 @@ function tryOut(sound, rate, words, from, to, joins) {
 // pauses and the silence at the take's ends goes. One that replaces nothing goes in
 // the middle of the pause there, and gets one as long on both sides. Where two
 // clips meet in that pause, or at the scene's ends, all of the take's end goes in.
-// A try left out goes as a retake does, from its first word to the next one's.
+// A try left out goes as a retake does, from its first word to the next one's; so do the
+// scene's own `tries`, [from, to) of its words each, and what is next to one is next to
+// what is on its other side. `takes`: the take's clips.
 // `old`, `said`: the words heard in the scene and in the take, in seconds;
 // `sound`, `takeSound`: their levels (`sceneSound`).
-function putParts(clips, take, parts, old, said, sound, takeSound, rate) {
-  const joins = seamsOf(clips), begins = k => wordCut(takeSound, rate, said, k, -1), stops = k => wordCut(takeSound, rate, said, k, 1);
-  return parts.map(({from, to, said: its}) => {
-    const left = joinAt(joins, old, from, 0), right = from === to ? left : joinAt(joins, old, to, -1);
+function putParts(clips, takes, parts, old, said, sound, takeSound, rate, tries = []) {
+  const past = (k, side) => { while (isAmong(side < 0 ? k - 1 : k, tries)) k += side; return k; };
+  const joins = seamsOf(clips), total = sceneLength(takes), begins = k => wordCut(takeSound, rate, said, k, -1), stops = k => wordCut(takeSound, rate, said, k, 1);
+  const edits = parts.map(({from, to, said: its}) => {
+    const left = joinAt(joins, old, past(from, -1), 0) ?? joinAt(joins, old, from, 0), right = from === to ? left : joinAt(joins, old, past(to, 1), -1) ?? joinAt(joins, old, to, -1);
     let a = left ?? wordCut(sound, rate, old, from, -1), b = right ?? wordCut(sound, rate, old, to - 1, 1), air = 0;
     if (a > b) {   // a pause, with no word in it to go: its middle, or the quietest place near it
       const near = Math.min(air = (a - b) / 2, TIMES_OFF), middle = (a + b) / 2;
       a = b = quietest(sound, Math.round((middle - near) * rate), Math.round((middle + near) * rate)) / rate;
     }
-    const put = its.map(([first, last], k) => {
+    const put = its.flatMap(([first, last], k) => {
       // The pause it gets stops at the take's other words.
       const start = k ? begins(first) : left !== undefined && !first ? 0 : Math.max(first && stops(first - 1), begins(first) - air);
       const end = k < its.length - 1 && last < said.length ? begins(last)
-        : right !== undefined && last === said.length ? take.end : Math.min(last < said.length ? begins(last) : take.end, stops(last - 1) + air);
-      return start || end < take.end ? trimmed(take, {start, end}) : take;
+        : right !== undefined && last === said.length ? total : Math.min(last < said.length ? begins(last) : total, stops(last - 1) + air);
+      return stretchOf(takes, start, end);
     });
     return {a, b, put};
-  }).sort((x, y) => x.a - y.a).reduceRight((list, {a, b, put}) => putClips(list, a, b, ...put), clips);
+  });
+  for (const [from, to] of tries) {
+    const after = parts.findIndex(one => one.from < one.to && one.to === past(from, -1)), [a, b] = tryOut(sound, rate, old, from, to, joins);
+    // Right after a part it goes with the pause before it, or that one would stay as a clip of its own.
+    edits.push(after < 0 ? {a, b, put: []} : {a: edits[after].b, b: joinAt(joins, old, to, -1) ?? wordCut(sound, rate, old, to - 1, 1), put: []});
+  }
+  edits.sort((x, y) => x.a - y.a || x.b - y.b).forEach((one, k) => {   // where two meet, once
+    one.a = Math.max(one.a, edits[k - 1]?.b ?? 0);
+    one.b = Math.max(one.a, one.b);
+  });
+  // Where the sound plays on there is one clip, but for a split that was there.
+  return edits.reduceRight((list, {a, b, put}) => put.length ? putClips(list, a, b, ...put) : cutRange(list, a, b), clips).reduce((list, clip) => {
+    const last = list.at(-1), isWhole = last && playsOn(last, clip) && !clips.some(({src, start}) => src === clip.src && start === clip.start);
+    return isWhole ? [...list.slice(0, -1), trimmed(last, {end: clip.end})] : [...list, clip];
+  }, []);
 }
 // The words of a hearing ([text, start, end] in ms) where their sound is, the ones with no
 // voice under them marked FAINT. The speech service lets a word last over a silence, up to
@@ -3921,35 +4314,74 @@ function paceOf(words, waits, charBased) {
 }
 
 // ---------------------------------------------------------- words followed (pure) ---
-// The words of a text to listen for, [word, start, end] each: its place in the line,
-// where the text starts at `from`. Not the numbers: there are many ways to say one,
-// and the words around it tell the place.
-const spokenWords = (text, from = 0) => [...text.matchAll(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}]+)*/gu)]
-  .filter(([word]) => !/\p{N}/u.test(word))
-  .map(({0: word, index}) => [word.toLowerCase().replace(/’/g, "'"), from + index, from + index + word.length]);
+// The words numbers are said with, for the recognizer to know them too. Not "one": in
+// Portuguese and Spanish it is an article. By language: "dos" is two in Spanish, not in Portuguese.
+const NUMBERS_SAID = {
+  en: 'zero oh two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen ' +
+    'twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million billion',
+  pt: 'zero dois duas três quatro cinco seis sete oito nove dez onze doze treze quatorze catorze quinze dezesseis dezessete dezoito dezenove ' +
+    'vinte trinta quarenta cinquenta sessenta setenta oitenta noventa cem cento duzentos trezentos quatrocentos quinhentos seiscentos ' +
+    'setecentos oitocentos novecentos mil milhão milhões',
+  es: 'cero dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve ' +
+    'veinte veintiuno veintidós veintitrés veinticuatro veinticinco veintiséis treinta cuarenta cincuenta sesenta setenta ochenta noventa ' +
+    'cien ciento doscientos trescientos cuatrocientos quinientos seiscientos setecientos ochocientos novecientos mil millón millones',
+};
+// Words as places in a text. A number is one, '#', however it is written or said: any
+// number fits there. An "and" inside one has a smaller one after it ("two hundred and
+// fifty"), or nothing yet; NUMBERS_SAID is in their order.
+function placesOf(words, language) {
+  const numbers = NUMBERS_SAID[language].split(' '), size = word => numbers.indexOf(word);
+  return words.filter((word, k) => !['and', 'e', 'y'].includes(word) || size(words[k - 1]) <= size(words[k + 1]))
+    .map(word => /\p{N}/u.test(word) || numbers.includes(word) ? '#' : word).filter((word, k, all) => word !== '#' || all[k - 1] !== '#');
+}
+// The places of a text, [word, start, end, whether a sign stands before it] each:
+// where in the line, when the text starts at `from`.
+function spokenWords(text, from, language) {
+  const line = [];
+  for (const {0: said, index} of text.matchAll(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}]+)*/gu)) {
+    const [word] = placesOf([said.toLowerCase().replace(/’/g, "'")], language), before = line.at(-1), end = from + index + said.length;
+    const between = before ? text.slice(before[2] - from, index) : '.';
+    if (word === '#' && before?.[0] === '#' && !/[.!?…]\s/.test(between)) before[2] = end;   // 30,000
+    else line.push([word, from + index, end, /[.!?:…,;—–]/.test(between)]);
+  }
+  return line;
+}
 // How many of a text's words (`line`) are read by now, when `read` were and `heard` are
 // the last ones said: up to a place of the last one of them. The ones before it say
 // how sure a place is: one more for each that is there as heard, a half less for
 // each that was left out or is too many, two of them at most. Right after what was
-// read (NEAR_WORDS) any will do; further on, or back (a sentence said again), it takes
-// about four in a row. The surest place is it, the closest of two as sure.
-const NEAR_WORDS = 8, REACH_WORDS = 60;
-function wordsRead(line, read, heard) {
+// read (NEAR_WORDS) any will do, but a number, which fits any: past the next place it takes
+// one more. Further on, or back (a sentence said again), it takes three in a row, and
+// five to go over FAR_WORDS: in a long text three are often said twice. No further back
+// than AGAIN_WORDS two do, when they are all that was said since a silence (the last
+// `fresh`) and a sign stands before them: there one begins again, whatever was said
+// before it. The surest place is it, the closest of two as sure. One word that does not fit,
+// right after the one read last, goes nowhere: it was said for the next one there.
+const NEAR_WORDS = 8, AGAIN_WORDS = 30, FAR_WORDS = 60, LAST_WORDS = 8;   // the last: how many of those heard are looked at
+function wordsRead(line, read, heard, fresh) {
   const last = heard.length - 1;
   let best = {worth: -Infinity, read};
-  for (let k = Math.max(0, read - REACH_WORDS); k < Math.min(line.length, read + REACH_WORDS); k++) {
-    if (line[k] !== heard[last]) continue;
-    let sure = 1;
+  for (let k = 0; k < line.length; k++) {
+    if (line[k][0] !== heard[last]) continue;
+    const go = k + 1 - read, near = go > 0 && go <= NEAR_WORDS, far = Math.abs(go) > FAR_WORDS;
+    let sure = 1, begun = 0;
     for (let i = last - 1, j = k - 1, wrong = 0; i >= 0 && j >= 0 && wrong < 2;) {
-      if (line[j] === heard[i]) { sure++; i--; j--; continue; }
+      if (line[j][0] === heard[i]) {
+        if (++sure === fresh && line[j][3] && (near || go <= 0 && go >= -AGAIN_WORDS)) begun = sure + 1;
+        i--;
+        j--;
+        continue;
+      }
       wrong++;
       sure -= 0.5;
-      const [extra, left] = [line[j] === heard[i - 1], line[j - 1] === heard[i]];
+      const [extra, left] = [line[j][0] === heard[i - 1], line[j - 1]?.[0] === heard[i]];
       if (extra || !left) i--;
       if (!extra) j--;
     }
-    const go = k + 1 - read, worth = sure - Math.abs(go) / 20;
-    if (sure > (go > 0 && go <= NEAR_WORDS ? 0 : 2) && worth > best.worth) best = {worth, read: k + 1};
+    sure = Math.max(sure, begun);
+    if (!near && !begun && line[read - 1]?.[0] === heard[last - 1]) continue;
+    const worth = sure - Math.abs(go) / 20;
+    if (sure > (near ? +(go > 1 && line[k][0] === '#') : far ? 4 : 2) && worth > best.worth) best = {worth, read: k + 1};
   }
   return best.read;
 }
@@ -4064,8 +4496,9 @@ const wholeClip = src => ({id: newClipId(), src: src.sha256, start: 0, end: src.
 // ------------------------------------------------------- video return (pure) ---
 // clips.length is part of the test, not an implied one: a restored `override`
 // with nothing attached would otherwise arm Export and be rejected downstream.
+// Nor is one done with a version still to choose (`choices`), whatever its verdict.
 const isDone = scene => (scene.status === 'ok' || scene.status === 'override') &&
-  scene.text.trim() !== '' && scene.clips.length > 0;
+  scene.text.trim() !== '' && scene.clips.length > 0 && !scene.choices.length;
 // The items (indexes into `state`) whose every scene is done: what a final
 // export carries. A dubber who finished the video but not its shorts hands
 // the video over now and the shorts in a later zip; the desktop imports
@@ -4091,6 +4524,8 @@ const answersField = ({clips, keptGaps, readAs}) => ({readAs, keptGaps: keptGaps
   const k = clips.findIndex(clip => clip.src === src && at >= clip.start && at <= clip.end);
   return k < 0 ? [] : [round4(joinsOf(clips)[k] + at - clips[k].start)];
 })});
+// The versions there are to choose from, in a draft: `saved` says how it has a take.
+const choicesField = ({choices = []}, saved) => choices.length ? {choices: choices.map(one => ({...one, takes: one.takes.map(saved)}))} : {};
 // A job item's video (or short) as people read its name.
 const itemTitle = item => item.label.replace(/_/g, ' ');
 const round4 = v => Math.round(v * 1e4) / 1e4;
@@ -4108,7 +4543,7 @@ function videoReturn(job, state, sources, draft, heardWords, trims = new Map(), 
   const included = exportedItems(state, draft);
   if (!included.length) throw new Error('Nothing is complete yet: finish every scene of at least one video.');
   const used = new Map();
-  for (const i of included) for (const scene of state[i]) for (const clip of scene.clips) {
+  for (const i of included) for (const scene of state[i]) for (const clip of takesIn(scene)) {
     const src = sources.get(clip.src);
     if (!src.video && !draft) throw new Error('"' + src.name + '" has no video: record it again with the camera on.');
     used.set(src.sha256, src);
@@ -4162,6 +4597,7 @@ function videoReturn(job, state, sources, draft, heardWords, trims = new Map(), 
           camera: passagesOf(scene),
           ...pausesField(scene),
           ...answersField(scene),
+          ...choicesField(scene, windowOf),
           clips: scene.clips.map(windowOf),
           // As in dubbing-return/2, the transcript is the evidence and the
           // windows it was heard from are what it is bound to.
@@ -4623,10 +5059,14 @@ function cycleSpeed(scene) {
 // Playing, or about to (waiting for its picture, `readyPicture`): a click,
 // a nudge, Space or Esc meanwhile acts on that start as on playing.
 const playingScene = scene => (player.playing && player.scene === scene) || player.starting === scene;
+// One of its versions (`choiceBox`), which is a scene of its own.
+const playingVersion = scene => [player.starting, player.playing && player.scene].some(one => one && one.of === scene);
 function playheadNow() {
   if (!player.playing) return null;
   return Math.min(player.to, player.from + (audioCtx().currentTime - player.ctxStart) * player.rate);
 }
+// Is it the scene on screen, or one of its versions (`choiceBox`)?
+const isShown = scene => !!current && (scene === current || scene.of === current);
 // `more`: other stretches of it, [[from, to], ...], each played a moment after the
 // one before.
 async function playScene(scene, from, to, returnTo = null, more = [], wait = 0) {
@@ -4641,7 +5081,7 @@ async function playScene(scene, from, to, returnTo = null, more = [], wait = 0) 
   scene.view.playhead = from;
   player.starting = scene;
   Object.assign(player, {to: end, returnTo, more});   // a speed change meanwhile starts this again
-  if (current === scene) updateTransport();
+  if (isShown(scene)) updateTransport();
   const ctx = audioCtx();
   await ctx.resume();
   if (wait) await new Promise(resolve => setTimeout(resolve, wait * 1000));
@@ -4663,36 +5103,33 @@ async function playScene(scene, from, to, returnTo = null, more = [], wait = 0) 
     banner('Part of this scene cannot be previewed in this browser; it is skipped while playing.');
   const offsets = clipOffsets(clips);
   const t0 = ctx.currentTime + 0.04;
-  if (stretched) {
-    // One copy of the whole scene, its edits' fades already in it.
-    const node = ctx.createBufferSource();
-    node.buffer = stretched;
-    node.connect(ctx.destination);
-    node.start(t0, from / rate, (end - from) / rate);
+  // `length` seconds of a sound, from its second `at` on, faded where it is cut.
+  const play = (buffer, when, at, length, starts, stops) => {
+    const node = ctx.createBufferSource(), gain = ctx.createGain();
+    node.buffer = buffer;
+    node.connect(gain).connect(ctx.destination);
+    if (starts) {
+      gain.gain.setValueAtTime(0, when);
+      gain.gain.linearRampToValueAtTime(1, when + FADE);
+    }
+    if (stops) {
+      gain.gain.setValueAtTime(1, when + Math.max(0, length - FADE));
+      gain.gain.linearRampToValueAtTime(0, when + length);
+    }
+    node.start(when, at, length);
     player.nodes.push(node);
-  }
+  };
+  // One copy of the whole scene, its edits' fades already in it.
+  if (stretched) play(stretched, t0, from / rate, (end - from) / rate, true, true);
   if (!stretched) clips.forEach((c, i) => {
     const buffer = buffers[i];
     const cs = offsets[i], ce = cs + clipLen(c);
     if (!buffer || ce <= from || cs >= end) return;
     const segStart = Math.max(cs, from), segEnd = Math.min(ce, end);
-    const when = t0 + (segStart - from), length = segEnd - segStart;
-    const node = ctx.createBufferSource();
-    node.buffer = buffer;
-    const gain = ctx.createGain();
-    node.connect(gain).connect(ctx.destination);
-    const src = sources.get(c.src);
-    // The same 8 ms fades the render applies, so the preview IS the result.
-    if (!c.whole && c.start > 0.0005 && segStart === cs) {
-      gain.gain.setValueAtTime(0, when);
-      gain.gain.linearRampToValueAtTime(1, when + FADE);
-    }
-    if (!c.whole && c.end < src.duration - 0.0005 && segEnd === ce) {
-      gain.gain.setValueAtTime(1, when + Math.max(0, length - FADE));
-      gain.gain.linearRampToValueAtTime(0, when + length);
-    }
-    node.start(when, c.start + (segStart - cs), length);
-    player.nodes.push(node);
+    // The same 8 ms fades the render applies, so the preview IS the result; and
+    // where only a part of the clip is played.
+    play(buffer, t0 + (segStart - from), c.start + (segStart - cs), segEnd - segStart,
+      segStart > cs || !c.whole && c.start > 0.0005, segEnd < ce || !c.whole && c.end < sources.get(c.src).duration - 0.0005);
   });
   Object.assign(player, {playing: true, starting: null, scene, ctxStart: t0, from, to: end, returnTo});
   if (startPicture) startPicture();
@@ -4724,7 +5161,7 @@ function stopPlayback() {
 }
 
 // ------------------------------------------------------ downloaded extras ---
-// The example voice, and following the narrator's words. Each is off until its switch
+// The pronunciation voice, and following the narrator's words. Each is off until its switch
 // (on the start screen and in Settings) is turned on, which downloads it once, and
 // works in a worker of its own. `broke`: what to do when it does not start.
 function codeWorker(code, heard, broke) {
@@ -4754,6 +5191,7 @@ function paintExtra(name, glyph, on, [state, text, fraction]) {
 }
 
 // ----------------------------------------------------------- example voice ---
+// "Pronunciation voice" on the page.
 // The words the check did not hear, said well: a click on them in the Result. A
 // small open voice (Kokoro) that runs in this browser, in a worker: no key, and
 // nothing is sent. It knows English only. Off until the narrator turns it on,
@@ -4805,7 +5243,7 @@ function startExamples() {
     const why = await whyNot(message);
     if (example.worker || !examplesOn()) return;   // turned off, or on again, meanwhile
     example.error = why;
-    if (example.asked.length) banner('Could not get the example voice (' + why + '). Try again.');
+    if (example.asked.length) banner('Could not get the pronunciation voice (' + why + '). Try again.');
     example.asked = [];
     paintExamples();
   };
@@ -4862,7 +5300,7 @@ function wantExamples(texts) {
 function sayExample(...texts) {
   if (taking()) return;   // the microphone would hear it
   if (!examplesOn()) {
-    toast('To hear it, turn on “Example voice”.', {label: 'Open Settings', run: openSettings});
+    toast('To hear it, turn on “Pronunciation voice”.', {label: 'Open Settings', run: openSettings});
     return;
   }
   stopPlayback();
@@ -4884,7 +5322,7 @@ function playExample() {
   const texts = example.asked, failed = texts.find(text => !example.made.get(text));
   example.asked = [];
   if (taking()) return;
-  if (failed) { banner('Could not make an example of “' + failed + '”. Try again.'); return; }
+  if (failed) { banner('Could not say “' + failed + '”. Try again.'); return; }
   let at = audioCtx().currentTime;
   for (const text of texts) {
     const node = audioCtx().createBufferSource();
@@ -4902,12 +5340,12 @@ function exampleStatus() {
   if (!examplesOn()) return ['', what + (kept ? ' Already downloaded.' : ' Turning it on downloads about 100 MB, one time only.'), null];
   if (error) return ['bad', 'Unavailable: ' + error + '. Turn it off and on to try again.', null];
   if (kept) return ['ok', 'Ready. ' + what, null];
-  return downloadStatus('the example voice', '100 MB', example);
+  return downloadStatus('the pronunciation voice', '100 MB', example);
 }
 // What a clicked one waits for.
 function exampleWait() {
   const {asked, ready, kept, loaded, total} = example;
-  if (ready) return 'Making the example…' + (asked.some(text => text.length > AHEAD_MOST) ? ' A sentence can take half a minute.' : '');
+  if (ready) return 'Making the pronunciation…' + (asked.some(text => text.length > AHEAD_MOST) ? ' A sentence can take half a minute.' : '');
   return kept || total && loaded >= total ? 'Loading the voice…' : 'Downloading the voice' + (total ? ': ' + percentOf(example) : '…');
 }
 // Its rows on the start screen and in Settings, and what was clicked, which blinks
@@ -4935,6 +5373,10 @@ function followLanguage() {
   return job || FOLLOW_MODELS[code] ? code : 'en';
 }
 const followModel = () => FOLLOW_MODELS[followLanguage()];
+// The newer kind of model's own settings (the English one's), for those that have none.
+const FOLLOW_SETTINGS = ['min-active=200', 'max-active=3000', 'beam=10.0', 'lattice-beam=2.0', 'acoustic-scale=1.0', 'frame-subsampling-factor=3',
+  'endpoint.silence-phones=1:2:3:4:5:6:7:8:9:10', 'endpoint.rule2.min-trailing-silence=0.5', 'endpoint.rule3.min-trailing-silence=0.75',
+  'endpoint.rule4.min-trailing-silence=1.0'].map(one => '--' + one).join('\n');
 // It gets its model by itself: that goes through here, to tell how much of it came.
 const FOLLOW_WORKER = `
 const get = self.fetch;
@@ -4945,10 +5387,33 @@ self.fetch = async (url, ...more) => {
   const count = new TransformStream({transform(piece, on) { postMessage({loaded: loaded += piece.length, total}); on.enqueue(piece); }});
   return new Response(answer.body.pipeThrough(count), {status: answer.status, headers: answer.headers});
 };
-import('${FOLLOW_CODE}vosk.worker.js').then(() => postMessage({event: 'there'}), error => postMessage({event: 'error', error: String(error && error.message || error)}));`;
-// `sound`: the pieces it was not given yet; `behind`: how many it was and did not answer;
-// `said`: the last words it is sure of; `heard`: those and the ones it is not.
-const follow = {worker: null, model: '', ready: false, error: '', loaded: 0, total: 0, listens: false, sound: [], behind: 0, said: [], heard: ''};
+import('${FOLLOW_CODE}vosk.worker.js').then(({RecognizerWorker}) => {
+  // It answers every 0.24 s, too seldom to follow somebody. How often is in a model's
+  // settings file; pt and es are of an older kind that has none, so their files are put
+  // where the newer kind has them.
+  Object.defineProperty(RecognizerWorker.prototype, 'module', {set(its) {
+    Object.defineProperty(this, 'module', {value: its});
+    const {FS, downloadAndExtract} = its;
+    its.downloadAndExtract = async (url, at) => {
+      await downloadAndExtract(url, at);
+      const settings = at + '/conf/model.conf';
+      if (!FS.analyzePath(at + '/conf').exists) {
+        for (const dir of ['am', 'conf', 'graph', 'graph/phones']) FS.mkdir(at + '/' + dir);
+        for (const to of ['am/final.mdl', 'conf/mfcc.conf', 'graph/HCLr.fst', 'graph/Gr.fst', 'graph/disambig_tid.int', 'graph/phones/word_boundary.int'])
+          FS.rename(at + '/' + to.split('/').pop(), at + '/' + to);
+        FS.writeFile(settings, ${JSON.stringify(FOLLOW_SETTINGS)});
+      }
+      const now = FS.readFile(settings, {encoding: 'utf8'});
+      if (!now.includes('frames-per-chunk')) FS.writeFile(settings, now.trim() + '\\n--frames-per-chunk=9\\n');
+    };
+  }});
+  postMessage({event: 'there'});
+}).catch(error => postMessage({event: 'error', error: String(error && error.message || error)}));`;
+// `sound`: the pieces it was not given yet, `talks`: in how many of them he talks; `behind`:
+// that number for each time it was given some and did not answer; `caught`: it has been up
+// with the voice; `said`: the last words it is sure of; `heard`: the places of those and of
+// the ones it is not; `guess`: the last of them waits for the voice.
+const follow = {worker: null, model: '', ready: false, error: '', loaded: 0, total: 0, listens: false, sound: [], talks: 0, behind: [], caught: false, said: [], heard: '', guess: false};
 const followOn = () => prefs.flag('follow.on', false);
 const followsKept = () => prefs.get('follow.kept', '').split(' ').filter(Boolean);   // the models this browser has
 const followKept = () => followsKept().includes(followModel());
@@ -4963,11 +5428,12 @@ function setUpFollow() {
 // From here on the text moves at the narrator's pace.
 function stopFollow() {
   if (follow.worker) follow.worker.terminate();
-  Object.assign(follow, {worker: null, model: '', ready: false, loaded: 0, total: 0, listens: false, sound: [], behind: 0, said: [], heard: ''});
+  Object.assign(follow, {worker: null, model: '', ready: false, loaded: 0, total: 0, listens: false, sound: [], talks: 0, behind: [], caught: false, said: [], heard: '', guess: false});
   setGoal(null);
 }
 async function failFollow(message) {
   const reading = prompter.goal !== null;
+  prompter.at += prompter.pace * 0.01 * follow.behind.reduce((sum, talks) => sum + talks, follow.talks);   // where he should be by now
   stopFollow();
   const why = await whyNot(message);
   if (follow.worker || !followOn()) return;   // turned off, or on again, meanwhile
@@ -4998,29 +5464,39 @@ function startFollow() {
     } else if (result) followWords(result);
   }, failFollow);
 }
-// The microphone's sound while the text is read, 10 ms a piece, ten at a time. What is
+// The microphone's sound while the text is read, 10 ms a piece, three at a time. What is
 // said while it loads waits, but not for long: a text that stands still is no help.
-const FOLLOW_WAIT = 800, FOLLOW_BEHIND = 20;   // pieces; tenths of a second
+const FOLLOW_WAIT = 800, FOLLOW_CATCH_UP = 170, FOLLOW_LATE = 70;   // pieces; the last two times three: 5 s, for what waited for the model, and 2 s from then on
 function followSound(piece) {
   const {worker, sound} = follow, {sampleRate} = recorder.ctx, recognizerId = 'text';
   if (prompter.goal === null || recorder.phase !== 'recording' && !prompter.reading) return;
-  if (sound.push(piece) < 10 || !follow.ready && sound.length < FOLLOW_WAIT) return;
-  if (!follow.ready || follow.behind > FOLLOW_BEHIND) { failFollow('this computer is too busy for it'); return; }
-  if (!follow.listens) worker.postMessage({action: 'create', recognizerId, sampleRate, grammar: JSON.stringify([prompter.line.map(([word]) => word).join(' '), '[unk]'])});
+  follow.talks += recorder.talking;
+  if (sound.push(piece) < 3 || !follow.ready && sound.length < FOLLOW_WAIT) return;
+  if (!follow.ready || follow.behind.length > (follow.caught ? FOLLOW_LATE : FOLLOW_CATCH_UP)) { failFollow('this computer is too busy for it'); return; }
+  if (!follow.listens) {
+    const text = prompter.line.map(([word]) => word), numbers = text.includes('#') ? [NUMBERS_SAID[followLanguage()]] : [];
+    worker.postMessage({action: 'create', recognizerId, sampleRate, grammar: JSON.stringify([text.filter(word => word !== '#').join(' '), ...numbers, '[unk]'])});
+  }
   const data = new Float32Array(sound.length * piece.length);
   sound.forEach((one, k) => data.set(one, k * piece.length));
   worker.postMessage({action: 'audioChunk', recognizerId, sampleRate, data}, [data.buffer]);
-  Object.assign(follow, {listens: true, sound: [], behind: follow.behind + 1});
+  Object.assign(follow, {listens: true, sound: [], talks: 0, behind: [...follow.behind, follow.talks]});
 }
+const STEP_BACK = 3;   // words
 // What it heard: a `text` it is sure of, or the words since the last one so far.
 function followWords({text, partial = ''}) {
-  const {line, goal} = prompter, now = [...follow.said, ...(text ?? partial).split(' ')].filter(word => word && word !== '[unk]').slice(-NEAR_WORDS);
-  follow.behind--;
-  if (text !== undefined) follow.said = now;
-  if (goal === null || now.join(' ') === follow.heard) return;
-  follow.heard = now.join(' ');
-  const read = line.filter(([, , end]) => end <= goal).length, next = wordsRead(line.map(([word]) => word), read, now);
-  if (next !== read) setGoal(line[next - 1][2]);
+  const {line, goal} = prompter, places = words => placesOf(words, followLanguage());
+  const fresh = (text ?? partial).split(' ').filter(word => word && word !== '[unk]'), said = [...follow.said, ...fresh], now = places(said).slice(-LAST_WORDS);
+  follow.behind.shift();
+  follow.caught ||= follow.behind.length < 10;
+  if (text !== undefined) follow.said = said.slice(-3 * LAST_WORDS);   // a number is many
+  if (goal === null || now.join(' ') === follow.heard && (!follow.guess || text === undefined && recorder.silent)) return;
+  const read = line.filter(([, , end]) => end <= goal).length, next = wordsRead(line, read, now, places(fresh).length);
+  // In a pause it guesses the word that comes next: after a sign, that one waits for the voice, or until it is sure.
+  const guess = text === undefined && next > read && recorder.silent && line[next - 1][3], to = guess ? next - 1 : next;
+  Object.assign(follow, {heard: now.join(' '), guess});
+  // A few words back is mostly it changing its mind: the text waits there.
+  if (to > read || to < read - STEP_BACK) setGoal(line[to - 1][2]);
 }
 function followStatus() {
   const what = 'The teleprompter moves with the words you say. In English, Portuguese and Spanish.';
@@ -5054,7 +5530,7 @@ const VIDEO_TYPES = ['video/x-matroska;codecs=avc1,pcm', 'video/webm;codecs=vp9,
                      'video/webm', 'video/mp4'];
 
 const recorder = {phase: 'idle', scene: null, stream: null, ctx: null, analyser: null,
-                  startedAt: 0, raf: 0, peakHold: -90, clipUntil: 0, level: -90, talking: null,
+                  startedAt: 0, raf: 0, peakHold: -90, clipUntil: 0, level: -90, talking: null, silent: false,
                   attempt: 0, take: null, now: null};
 const recordedFor = () => (performance.now() - recorder.startedAt) / 1000;   // seconds
 const taking = () => ['arming', 'countin', 'recording'].includes(recorder.phase);
@@ -5222,8 +5698,10 @@ async function stopRecording() {
   }
   if (recorder.phase !== 'recording') return;
   recorder.phase = 'stopping';
-  const {scene, take, now} = recorder, {span, was} = now, {at, goal, line} = prompter;
-  const readTo = goal === null ? at - READ_PAST : (line.find(([, , end]) => end > goal) || [, now.text.length])[1];
+  const {scene, take, now} = recorder, {span, was} = now, {goal, line} = prompter, at = readUpTo();
+  // Up to the next word, and past a number it was not told ("1", "90s").
+  const untold = ([, start, end]) => /^(1|\d+\p{L}+)$/u.test(now.text.slice(start, end));
+  const readTo = goal === null ? at - READ_PAST : (line.find(word => word[2] > goal && !untold(word)) || [, now.text.length])[1];
   now.seconds = recordedFor();
   now.covers = coversSoFar(now);
   findPlace(now);
@@ -5268,8 +5746,10 @@ function coversSoFar(take) {
   const {span, text} = take;
   if (!isAgain(take)) return span;
   const [from] = span;
-  return [from, from + sentencesOf(text).slice(...span).filter(([start, end]) => (start + end) / 2 <= prompter.at).length];
+  return [from, from + sentencesOf(text).slice(...span).filter(([start, end]) => (start + end) / 2 <= readUpTo()).length];
 }
+// How far in the line the reading is: the last word heard, where they are followed.
+const readUpTo = () => prompter.goal ?? prompter.at;
 // The teleprompter's text says about where the reading was, in letters: a
 // sentence counts as read once the text is a few words past it, so the next
 // take reads one again (and takes its place) rather than leaving words out.
@@ -5304,11 +5784,18 @@ async function keepTake(now, take, recording) {
     src = await registerSource(blob, now.name + (blob.type === 'audio/wav' ? '.wav' : '.flac'), {recorded: true, video});
     await decodeSource(src).catch(() => {});
     // Where it goes may fail; the take does not go with it.
-    const whole = wholeClip(src), {clips, words, unheard} = await clipsWith(now, whole).catch(error => {
+    const whole = wholeClip(src), {clips, words, unheard, choices = scene.choices, asked = []} = await clipsWith(now, whole).catch(error => {
       say(error);
       return {clips: [...scene.clips, whole], words: []};
     });
     if (!state.flat().includes(scene)) return;
+    if (clips === scene.clips) {   // none of it is in the scene before the narrator chooses
+      fitToScene(scene, [src]);
+      dropFresh(now);
+      await commit(scene, clips, choices);
+      tellToChoose(scene, now.name, asked);
+      return;
+    }
     const {clips: before, view: {waiting}} = scene, around = aroundTakes(clips, [src.sha256]), end = around[1] - HEAR_AROUND;
     const lost = sceneLength(before) - sceneLength(clips.filter(clip => clip.src !== src.sha256));
     if (unheard) scene.view.waiting = waiting && waiting.clips === before ? {...waiting, clips, takes: [...waiting.takes, [now, whole]]}
@@ -5319,14 +5806,15 @@ async function keepTake(now, take, recording) {
     // The one recorded after it stays next to it until the check tells its place.
     for (const next of freshOf(scene).slice(0, 1)) Object.assign(next, {clips, place: [end, end]});
     readFrom(scene, now.text);
-    const kept = commit(scene, clips);
+    const kept = commit(scene, clips, choices);
     if (scene.view.unread) scene.view.unread.clips = clips;
     await kept;
     if (!prompter.open) toast(lost > MIN_CLIP ? tookPlace(now.name, words) : now.name + ' added to ' + theCard(scene) + ' (' + clock(src.duration) + ').'
       + (unheard && isAgain(now) && !clips.some(({src}) => sources.get(src).refused) ? ' It goes to its place by itself once it can be heard.' : ''), listenTo(scene, around));
+    tellToChoose(scene, now.name, asked);
     if (!scene.transcript && $('key').value.trim()) checkScene(scene);
   } catch (error) {
-    if (src && scene.clips.some(clip => clip.src === src.sha256)) say(error);
+    if (src && takesIn(scene).some(clip => clip.src === src.sha256)) say(error);
     else {
       unusable.push(now);
       toast(now.name + ' could not be used (' + (error.message || error) + '). Its recording is kept.', {label: 'Download it', run: () => {
@@ -5355,24 +5843,27 @@ const listenTo = (scene, [from, to]) => ({label: 'Listen', run: () => { showScen
 // clips from before them, with them, and each as [take, its clip].
 async function placeWaiting(scene) {
   // No take comes in under a mistake being listened to (`hearFix`): it would cut the sound.
-  while (prompter.fix && playingScene(scene)) await new Promise(resolve => setTimeout(resolve, 100));
-  const {waiting} = scene.view, words = [], placed = [], others = [], windows = list => list.map(({src, start, end}) => [src, start, end]).join();
+  while (prompter.fix && (playingScene(scene) || playingVersion(scene))) await new Promise(resolve => setTimeout(resolve, 100));
+  const {view: {waiting}, choices: before} = scene, words = [], placed = [], others = [], asked = [];
   if (!waiting) return;
-  let {before: clips} = waiting;
+  let {before: clips} = waiting, choices = before;
   for (const [take, whole] of waiting.takes) {
-    const put = await byItsWords(take, whole, clips), end = sceneLength(clips);
+    const put = await byItsWords(take, whole, clips, choices), end = sceneLength(clips);
     if (put === undefined) return;
-    (put ? placed : others).push([take, whole]);
-    clips = put ? put.clips : putClips(clips, end, end, whole);
+    if (put && put.asked.length) asked.push([take, put.asked]);
+    if (!put || put.clips !== clips) (put ? placed : others).push([take, whole]);
+    ({clips, choices} = put || {clips: putClips(clips, end, end, whole), choices});
     words.push(...put ? put.words : []);
   }
   if (scene.view.waiting !== waiting) return;
+  if (scene.choices !== before) return placeWaiting(scene);   // one answered meanwhile
   scene.view.waiting = null;
-  if (!placed.length || scene.clips !== waiting.clips || windows(clips) === windows(scene.clips)) return;
-  const names = list => list.map(([take]) => take.name).join(' and '), around = aroundTakes(clips, placed.map(([, {src}]) => src)), name = names(placed);
-  scene.view.playhead = around[0];
-  await commit(scene, clips);
-  if (!prompter.open) toast((words.length ? tookPlace(name, words) : name + ' went to the place of what is said there. Ctrl+Z brings back how it was.') +
+  if (!placed.length && !asked.length || scene.clips !== waiting.clips || isSameSound(clips, scene.clips)) return;
+  const names = list => list.map(([take]) => take.name).join(' and '), around = placed.length && aroundTakes(clips, placed.map(([, {src}]) => src)), name = names(placed);
+  if (around) scene.view.playhead = around[0];
+  await commit(scene, clips, choices);
+  for (const [take, its] of asked) tellToChoose(scene, take.name, its);
+  if (around && !prompter.open) toast((words.length ? tookPlace(name, words) : name + ' went to the place of what is said there. Ctrl+Z brings back how it was.') +
     (others.length ? ' ' + names(others) + (others.length > 1 ? ' are' : ' is') + ' at the end of the scene: what is said in ' + (others.length > 1 ? 'them' : 'it') + ' is not in the text.' : ''), listenTo(scene, around));
 }
 // The scene's clips with a take in them, and the `words` it took the place of.
@@ -5393,24 +5884,73 @@ async function clipsWith(take, whole) {
     await placeWaiting(scene);
   }
   await findPlace(take);
-  const {clips, place} = take, put = await byItsWords(take, whole, clips);
-  if (scene.clips !== clips) return clipsWith(take, whole);   // edited meanwhile
+  const {clips, place} = take, {choices} = scene, put = await byItsWords(take, whole, clips, choices);
+  if (scene.clips !== clips || scene.choices !== choices) return clipsWith(take, whole);   // edited meanwhile, or one answered
   if (put) return put;
   const at = place ? place[1] : sceneLength(clips);
   return {words: [], unheard: put === undefined && !!key && clips.length > 0,
           clips: putClips(clips, !key && place && isAgain(take) ? place[0] : at, at, whole)};
 }
-// Undefined when not all of them were heard, null when the words do not tell.
-async function byItsWords({text, span}, whole, clips) {
+// `asked`: the sentences it says with a new mistake, which stay as they are until the narrator
+// chooses (`choices`). Undefined when not all of them were heard, null when the words do not tell.
+async function byItsWords({text, span}, whole, clips, choices) {
   const [old, said] = await Promise.all([clips, [whole]].map(list => heardWords(list, text)));
   if (!old.all || !said.all) return undefined;
-  const parts = takeParts(text, old.words, said.words, jobCharBased(), span);
+  // What the scene says twice goes when the take has it, or, still to choose, when it has it right.
+  const charBased = jobCharBased(), [twice, its] = [old, said].map(({words}) => ffmpegFailed ? [] : saidTwiceIn(text, words.map(([word]) => word), charBased));
+  const [before, mine] = [twice, its].map(list => list.filter(({isAsked}) => isAsked)), kept = ffmpegFailed ? [...old.words.keys()] : lastTimes(text, old.words, charBased);
+  const own = lastTimes(text, said.words, charBased), was = kept.map(k => old.words[k]), last = own.map(k => said.words[k]);
+  const parts = takeParts(text, was, last, charBased, span), places = [...choices.map(one => placeOfChoice({text}, one)), ...before.map(({at}) => at)];
+  const {lands, asks, right} = parts && !ffmpegFailed ? weighTake(text, was, last, parts, charBased, places, [...before.filter(({isShort}) => isShort), ...mine].map(({at}) => at)) : {lands: parts, asks: [], right: []};
+  const meets = ([a, b]) => ([from, to]) => from < b && to > a, holds = ({stays: [first, end]}) => ([from, to]) => from < end && to > first;
+  // A sentence it says twice, the last time no better than what is there, does not go in: it is asked about when the time before was.
+  if (lands) for (const {at, stays, times} of mine) {
+    if (asks.some(meets(at)) || lands.some(({said}) => said.some(run => holds({stays})(runsOf(own.slice(...run))[0])))) continue;
+    const [low, high] = at.map(k => wordsTo(text, charBased)[k]), there = readAlong(text, was, charBased), left = places => mistakesIn(places.slice(low, high));
+    if (times.some(one => one.isAsked && left(bothReadings(text, was, said.words, [tryPart(there, one)], charBased)[1].places) < left(there))) asks.push(at);
+  }
   // As it is, when nothing that was said before stays.
-  const all = parts && old.words.every((_, k) => parts.some(({from, to}) => k >= from && k < to));
-  if (!parts || !all && ffmpegFailed) return null;
+  const all = lands && was.every((_, k) => lands.some(({from, to}) => k >= from && k < to));
+  if (!lands || !lands.length && !asks.length || !all && ffmpegFailed) return null;
+  // Of what the take itself says twice only what stays goes in, but with all of it to choose there;
+  // where it replaces nothing it is as a first take, whole.
+  const isIn = ({stays: [first, end]}) => lands.some(({from, to, said}) => said.length && kept.slice(from, to).some(k => k >= first && k < end));
+  const gone = twice.filter(one => one.isAsked ? right.includes(choices.length + before.indexOf(one)) : isIn(one)).flatMap(({cuts}) => cuts);
+  const into = partsAmong(lands, kept, old.words.length, gone).map(part => ({...part, said: part.from < part.to ? part.said.flatMap(run => runsOf(own.slice(...run)))
+    : part.said.map(([from, to]) => [from && own[from], to < own.length ? own[to - 1] + 1 : said.words.length])}));
+  for (const one of mine) if (!asks.some(meets(one.at))) {
+    const {cuts} = one, part = into.find(({from, to, said}) => from < to && said.some(holds(one)));
+    if (!part) continue;
+    const at = part.said.findIndex(holds(one)), its = part.said[at], range = ([from, to]) => [...said.words.keys()].slice(from, to);
+    part.said.splice(at, 1, ...cuts.filter(([from]) => from < its[0]), its, ...cuts.filter(([from]) => from > its[0]));
+    part.said = runsOf(part.said.flatMap(range));
+  }
+  const sentences = sentencesOf(text).map(([start, end]) => text.slice(start, end));
   return {
-    words: parts.filter(({from, to}) => from < to).map(({from, to}) => old.words.slice(from, to).map(([word]) => word).join(' ')),
-    clips: all ? [whole] : putParts(clips, whole, parts, old.words, said.words, soundOf(clips), soundOf([whole]), PEAK_RATE)};
+    asked: asks.map(([from]) => sentences[from]), choices: choicesWith(choices, places, whole, asks, right, sentences),
+    words: lands.filter(({from, to}) => from < to).map(({from, to}) => was.slice(from, to).map(([word]) => word).join(' ')),
+    clips: all ? [whole] : lands.length ? putParts(clips, [whole], into, old.words, said.words, soundOf(clips), soundOf([whole]), PEAK_RATE, gone) : clips};
+}
+// A scene's choices, which are at `places`, after a take (`weighTake`): without those that are
+// right now, and with the ones it asks about. There is one for the same words: those that meet
+// are one, of all their sentences and takes, the newest first.
+function choicesWith(choices, places, take, asks, right, sentences) {
+  if (!asks.length && !right.length) return choices;
+  let all = choices.map((one, n) => ({one, at: places[n]})).filter((_, n) => !right.includes(n));
+  for (const [from, to] of asks) {
+    const meets = ({at: [a, b]}) => a < to && b > from, its = all.filter(meets), [low, high] = [Math.min(from, ...its.map(({at}) => at[0])), Math.max(to, ...its.map(({at}) => at[1]))];
+    const takes = [take, ...its.flatMap(({one}) => one.takes)].filter(({src}, k, list) => k === list.findIndex(other => other.src === src));
+    all = [...all.filter(one => !meets(one)), {one: {at: low, sentences: sentences.slice(low, high), takes}, at: [low, high]}];
+  }
+  return all.map(({one}) => one);
+}
+// The message stays until there is nothing to choose (`setClips`), or there is a newer one.
+function tellToChoose(scene, name, asked) {
+  if (!asked.length || prompter.open) return;
+  const more = asked.length - 2, places = asked.slice(0, 2).map(firstWords).join(' and ') + (more > 0 ? ' and ' + more + ' more' : '');
+  if (scene.view.asks) scene.view.asks.remove();
+  scene.view.asks = toast('With ' + name + ', not all of ' + places + ' is right. Nothing there was replaced: hear them and choose which one stays.',
+    {label: 'Choose', run: () => { showScene(scene); openFixes(scene, choicesAt(scene)); }}, true);
 }
 // Where a take goes in its scene, [a, b) in seconds: the place of what was
 // recorded of the sentences it has read. Null, after the last clip: a take of
@@ -5488,6 +6028,7 @@ async function listenForVoice(ctx, heard, peaks) {
     node.port.onmessage = ({data: [chance, levels, at, sound]}) => {
       if (recorder.ctx !== ctx) return;
       recorder.talking = hearsVoice(ear, chance);
+      recorder.silent = ear.left < VOICE_LINGERS - 10;   // for 0.1 s
       if (sound) followSound(sound);
       if (recorder.phase !== 'recording') return;
       // Each piece at its time: flat where a busy computer, or a late start, left some out.
@@ -5537,7 +6078,7 @@ function showCount(n) {
 // cuts video; the desktop trims, crops and removes the background.
 const MODES = ['audio', 'video'];
 let mode = MODES.includes(prefs.get('station.mode', 'audio')) ? prefs.get('station.mode', 'audio') : 'audio';
-const usedSources = () => [...new Set(allScenes().flatMap(scene => scene.clips.map(c => c.src)))]
+const usedSources = () => [...new Set(allScenes().flatMap(scene => takesIn(scene).map(c => c.src)))]
   .map(sha => sources.get(sha));
 
 function paintMode() {
@@ -5570,11 +6111,11 @@ async function setMode(next) {
     for (const src of withVideo) delete src.video;
   }
   if (job && next === 'video') {
-    const without = allScenes().filter(scene => scene.clips.some(c => !sources.get(c.src).video));
-    const count = without.reduce((n, scene) => n + scene.clips.filter(c => !sources.get(c.src).video).length, 0);
+    const hasVideo = ({src}) => !!sources.get(src).video, without = allScenes().filter(scene => !takesIn(scene).every(hasVideo));
+    const count = without.reduce((n, scene) => n + takesIn(scene).filter(clip => !hasVideo(clip)).length, 0);
     if (count && !confirm('Switch to video?\n' + count + ' clip(s) have no video and will be removed. ' +
         'Record those parts again with the camera.')) return paintMode();
-    for (const scene of without) await commit(scene, scene.clips.filter(c => sources.get(c.src).video));
+    for (const scene of without) await commit(scene, scene.clips.filter(hasVideo), scene.choices.filter(({takes}) => takes.every(hasVideo)));
   }
   mode = next;
   prefs.set('station.mode', next);
@@ -5616,7 +6157,7 @@ function shapeGroup(src) {
   for (let grew = true; grew;) {
     grew = false;
     for (const scene of allScenes()) {
-      const shas = scene.clips.map(c => c.src).filter(sha => sources.get(sha).video);
+      const shas = takesIn(scene).map(c => c.src).filter(sha => sources.get(sha).video);
       if (!shas.some(sha => group.has(sha))) continue;
       for (const sha of shas) if (!group.has(sha)) { group.add(sha); grew = true; }
     }
@@ -5886,7 +6427,7 @@ function stepFrame(scene, dir) {
 const PICTURE_WAIT = 2000;   // ms the voice waits at most (a take the browser cannot play)
 async function readyPicture(scene, from) {
   const box = $('camFloat');
-  if (mode !== 'video' || scene !== current || box.classList.contains('hidden') ||
+  if (mode !== 'video' || !isShown(scene) || box.classList.contains('hidden') ||
       box.classList.contains('folded')) return null;
   const hit = locate(scene.clips, from), clip = hit && scene.clips[hit.i], src = clip && sources.get(clip.src);
   if (!src || !src.video) return null;
@@ -5955,10 +6496,10 @@ function floatTick(now) {
   if (now - float.last < 66) return;
   let media = cam.video, setup = currentSetup(), frame = cam.frame, take = null;
   let tag = recorder.phase === 'recording' ? '● REC' : 'Camera';
-  const playing = player.playing && current && player.scene === current;
-  const at = playing ? playheadNow() : current && recorder.phase === 'idle' ? current.view.playhead : null;
-  const hit = at != null && locate(current.clips, at);
-  const clip = hit && current.clips[hit.i], src = clip && sources.get(clip.src);
+  const playing = player.playing && isShown(player.scene), shows = playing ? player.scene : player.starting && isShown(player.starting) ? player.starting : current, {clips} = shows || {};
+  const at = playing ? playheadNow() : shows && recorder.phase === 'idle' ? shows.view.playhead : null;
+  const hit = at != null && locate(clips, at);
+  const clip = hit && clips[hit.i], src = clip && sources.get(clip.src);
   if (src && src.video) {
     const [a, b] = reels(), shown = showingReel([a, b], clip), spare = shown === a ? b : a;
     loadReel(shown, src);
@@ -5971,7 +6512,7 @@ function floatTick(now) {
       spare.clip = null;
       if (!float.stepping) holdFrame(shown.video, clip.start + hit.within);
     }
-    const next = current.clips[hit.i + 1], nextSrc = next && sources.get(next.src);
+    const next = clips[hit.i + 1], nextSrc = next && sources.get(next.src);
     // Holding the next clip is not enough: a reel that showed a stopped frame
     // holds its clip too, at that frame.
     if (playing && nextSrc && nextSrc.video && !playsOn(clip, next) &&
@@ -6502,6 +7043,10 @@ function newState() {
     partial: null,   // heard parts, null where not transcribed yet (rehydrateVerdict)
     history: {undo: [], redo: []},
     keptGaps: [],   // silent gaps and sounds the narrator wants, as `pausePlace`
+    // Sentences said again with something worse than before: {at, sentences, takes}, the place
+    // of the first in the line, their words and the takes, whole, the newest first. The clips
+    // have the one before until the narrator chooses (`chooseWay`).
+    choices: [],
     // `editing`: the card shows the line to edit, or (false) its result; null: the
     // result once there is a recording.
     view: {pxPerSec: null, playhead: 0, sel: null, clipSel: null, editing: null},
@@ -6587,20 +7132,34 @@ async function loadDraftFile(file) {
         if (!from) continue;
         if (typeof from.text === 'string') restoreText(scene, from);
         let lost = false;
-        if (takes) lost = await restoreWindows(scene, from, takes);
-        for (const part of takes ? [] : from.parts || []) {
+        const sourceOf = async part => {
           const entry = byName.get(part.file);
           if (!entry) {
-            lost = true;
             banner('The saved zip is missing ' + part.file + ' (' + cardLabel(scene) +
                    '). Attach or record that part again.');
-            continue;
+            return null;
           }
           const blob = await entry.getData(new zip.BlobWriter());
           const name = part.name || part.file.split('/').pop();
-          const src = await registerSource(blob, name, {recorded: /^Take \d+/.test(name)});
-          scene.clips.push(wholeClip(src));
+          return registerSource(blob, name, {recorded: /^Take \d+/.test(name)});
+        };
+        if (takes) lost = await restoreWindows(scene, from, takes);
+        for (const part of takes ? [] : from.parts || []) {
+          const src = await sourceOf(part);
+          if (src) scene.clips.push(wholeClip(src));
+          else lost = true;
         }
+        for (const {at, sentences, takes: saved} of from.choices || []) {
+          const its = [];
+          for (const one of saved) {
+            const src = takes ? takes.get(one.take) : await sourceOf(one);
+            if (!src) continue;   // told already
+            if (one.words) await wordsFromZip(src.sha256, one.words);
+            its.push(wholeClip(src));
+          }
+          if (its.length) scene.choices.push({at, sentences, takes: its});
+        }
+        Object.assign(scene, withClips(scene));
         // A verdict only survives if ALL the audio it judged came back: one
         // lost part and the check no longer describes what is attached, so the
         // scene goes back to unchecked (and blocks the final export until it
@@ -6723,7 +7282,7 @@ function judge(scene) {
   const {text, transcript} = scene, score = analyzeScene(text, transcript, jobCharBased());
   scene.readAs ??= text;
   scene.changed = scene.readAs !== text && changedAfter(scene.readAs, text, transcript, jobCharBased());
-  const open = scene.changed || sceneRetakes(scene).length || (sceneParagraphs(scene) || []).some(({state}) => state !== 'ok') || (sceneSentences(scene) || []).some(({toRead}) => toRead);
+  const open = scene.changed || scene.choices.length || sceneRetakes(scene).length || (sceneParagraphs(scene) || []).some(({state}) => state !== 'ok') || (sceneSentences(scene) || []).some(({toRead}) => toRead);
   const status = verdictOf(score);
   Object.assign(scene, {ratio: score.ratio, status: status === 'ok' && open ? 'close' : status});
 }
@@ -6772,6 +7331,7 @@ function reverdict(scene) {
   abandon(scene);
   clearTimeout(scene.view.typed);
   scene.view.typed = setTimeout(async () => {
+    scene.view.typed = null;
     await rehydrateVerdict(scene);
     autosave();
     updateProgress();
@@ -6807,21 +7367,23 @@ function invalidate(scene) {
 // back what no words can tell: a "Kept as written", and the verdict of takes
 // whose words are not known here (an old zip's), as long as the line still reads
 // as it did when that verdict was given.
-const snapshot = scene => ({clips: scene.clips, text: scene.text, verdict: {status: scene.status,
+const snapshot = scene => ({clips: scene.clips, choices: scene.choices, text: scene.text, verdict: {status: scene.status,
   ratio: scene.ratio, transcript: scene.transcript, checked: scene.checked}});
-async function commit(scene, clips) {
-  if (clips === scene.clips) return;
+async function commit(scene, clips, choices = scene.choices) {
+  if (clips === scene.clips && choices === scene.choices) return;
   scene.history.undo.push(snapshot(scene));
   if (scene.history.undo.length > 200) scene.history.undo.shift();
   scene.history.redo = [];
-  await setClips(scene, clips, null);
+  const next = withClips({clips, choices});
+  if (next.clips !== clips) toast(next.clips.map(({src}) => stem(sources.get(src).name)).join(' and ') + ' is in the scene now: you had still to choose it.');
+  await setClips(scene, next.clips, next.choices, null);
 }
 function step(scene, from, to) {
   if (!from.length) return;
   to.push(snapshot(scene));
   const back = from.pop();
   const keep = back.text === scene.text && VERDICTS.includes(back.verdict.status);
-  setClips(scene, back.clips, keep ? back.verdict : null);
+  setClips(scene, back.clips, back.choices, keep ? back.verdict : null);
 }
 // The last thing done may be a take still on its way: the one before it would go.
 function undo(scene) {
@@ -6829,8 +7391,17 @@ function undo(scene) {
   else step(scene, scene.history.undo, scene.history.redo);
 }
 const redo = scene => step(scene, scene.history.redo, scene.history.undo);
-async function setClips(scene, clips, verdict) {
-  if (playingScene(scene)) stopPlayback();   // not an example, made or said meanwhile
+async function setClips(scene, clips, choices, verdict) {
+  scene.choices = choices;
+  if (!choices.length && scene.view.asks) scene.view.asks.remove();
+  if (clips === scene.clips) {   // a choice to make, or made: nothing else is heard
+    await rehydrateVerdict(scene);
+    drawScene(scene);
+    autosave();
+    updateProgress();
+    return;
+  }
+  if (playingScene(scene) || playingVersion(scene)) stopPlayback();   // not an example, made or said meanwhile
   scene.clips = clips;
   scene.view.sel = null;
   if (!clips.some(c => c.id === scene.view.clipSel)) scene.view.clipSel = null;
@@ -6988,6 +7559,9 @@ function knownWords(scene) {
     if (!$('pausesLayer').hidden && pausesFor === scene) paintPausesPlan();
   }, () => { entry.known = {words: [], all: false}; });
   return undefined;
+}
+async function readWords(scene) {
+  while (!knownWords(scene)) await wordsCache.get(scene.clips).read;
 }
 // Every take's level summary is in (it comes with the take's decoding).
 const levelsRead = scene => scene.clips.every(c => sources.get(c.src).peaks || sources.get(c.src).undecodable);
@@ -7225,7 +7799,7 @@ async function checkScene(scene, again = [], byItself = false) {
   // edit or reorder while it runs. What it heard answers for the arrangement and the line
   // on screen; every later run, or edit, bumps the token, and a stale one does not say
   // that it failed.
-  const run = scene.run = (scene.run || 0) + 1, {clips} = scene;
+  const run = scene.run = (scene.run || 0) + 1, clips = takesIn(scene);
   scene.status = 'working';
   scene.view.later = clearTimeout(scene.view.later);   // none is planned any more: this is it
   // Its result is what the card shows next, unless the narrator is typing.
@@ -7398,22 +7972,24 @@ const partName = (itemIdx, scene, k, part) =>
 
 // The clips of the items that ship, as the files that ship: whole clips are
 // their sources as-is, edited clips render to FLAC. An unfinished item is not
-// prepared at all. `plan[i]` is item i's, as in `state`.
+// prepared at all. `plan[i]` is item i's, a scene each: its `parts`, those of its clips
+// first (`own` of them) and then those of the takes to choose from (`choices`). What a
+// scene has can change until it is written: a take waiting for the internet comes in.
 async function materializeItems(included) {
-  const total = included.flatMap(i => state[i]).reduce((sum, scene) => sum + scene.clips.length, 0);
+  const total = included.flatMap(i => state[i]).reduce((sum, scene) => sum + takesIn(scene).length, 0);
   let done = 0;
   const plan = [];
   for (const i of included) {
     const row = plan[i] = [];
     for (const scene of state[i]) {
-      const parts = [], heard = await heardOfScene(scene.clips, lineHeard(scene));
-      for (const [k, clip] of scene.clips.entries()) {
+      const parts = [], clips = takesIn(scene), {clips: {length: own}, choices} = scene, heard = await heardOfScene(clips, lineHeard(scene));
+      for (const [k, clip] of clips.entries()) {
         saveProgress('Preparing audio ' + (++done) + ' of ' + total + '…');
         const part = await materialize(clip);
         const src = sources.get(clip.src);
         parts.push({...part, name: stem(src.name) + part.ext, heard: heard[k]});
       }
-      row.push(parts);
+      row.push({parts, own, choices});
     }
   }
   return plan;
@@ -7427,16 +8003,21 @@ function buildReturn(draft, plan, included) {
     generated_at: new Date().toISOString().slice(0, 19),
     items: included.map(i => ({
       project: job.items[i].project,
-      scenes: state[i].map((scene, n) => ({
+      scenes: state[i].map((scene, n) => {
+        const {parts: all, own: count, choices} = plan[i][n], own = all.slice(0, count);
+        // `name` is only for people: a reopened zip shows "Take 3" again
+        // instead of the member name. The desktop import ignores it.
+        const saved = k => ({file: partName(i, scene, k, all[k]), sha256: all[k].sha256, name: all[k].name});
+        return {
         index: scene.index,
         text: scene.text,
         ...pausesField(scene),
         ...answersField(scene),
-        // `name` is only for people: a reopened zip shows "Take 3" again
-        // instead of the member name. The desktop import ignores it.
-        parts: plan[i][n].map((part, k) => ({
-          file: partName(i, scene, k, part), sha256: part.sha256, name: part.name,
-        })),
+        ...choicesField({choices}, ({src}) => {   // a whole take is its file as it is
+          const k = all.findIndex(({sha256}) => sha256 === src);
+          return {...saved(k), words: all[k].heard ? all[k].heard.words : null};
+        }),
+        parts: own.map((_, k) => saved(k)),
         // `working` is a spinner, not a verdict: a draft saved mid-check must
         // reopen as something the narrator can act on.
         //
@@ -7453,10 +8034,10 @@ function buildReturn(draft, plan, included) {
         stt: {status: scene.status === 'working' ? 'unchecked' : scene.status,
               ratio: Math.round(scene.ratio * 10000) / 10000,
               transcript: scene.checked ? scene.transcript : '',
-              parts: scene.checked ? plan[i][n].map(part => part.sha256) : [],
-              words: scene.checked && plan[i][n].every(part => part.heard)
-                ? plan[i][n].map(part => part.heard.words) : []},
-      })),
+              parts: scene.checked ? own.map(part => part.sha256) : [],
+              words: scene.checked && own.every(part => part.heard) ? own.map(part => part.heard.words) : []},
+        };
+      }),
     })),
   };
 }
@@ -7486,7 +8067,7 @@ async function writeZip(draft, filename, included) {
                    {path: 'job.json', text: JSON.stringify(job)}];
   for (const i of included)
     for (const [n, scene] of state[i].entries())
-      for (const [k, part] of plan[i][n].entries())
+      for (const [k, part] of plan[i][n].parts.entries())
         members.push({path: partName(i, scene, k, part), blob: part.blob});
   await writeMembers(handle, filename, members);
   return true;
@@ -7773,11 +8354,12 @@ function halfwayText(scene) {
 }
 // Which sentences are still to read: by the check, or until it is done (or
 // without a speech key) by where the teleprompter's text stopped. Null when
-// there is audio and neither can tell. None of a line kept as written.
+// there is audio and neither can tell. None of a line kept as written, nor one with a
+// version to choose.
 function unreadOf(scene) {
   const waiting = cleaningUp(scene), {unread} = scene.view, sentences = !waiting && sceneSentences(scene);
   if (!waiting && !scene.clips.length) return sentencesOf(scene.text).map(() => true);
-  if (sentences) return sentences.map(({toRead}) => toRead && scene.status !== 'override');
+  if (sentences) return sentences.map(({toRead}, k) => toRead && scene.status !== 'override' && !choiceAt(scene, k));
   return unread && (waiting || unread.clips === scene.clips) && unread.flags.length === sentencesOf(scene.text).length ? unread.flags : null;
 }
 // What R records next, as [from, to) sentences: the ones still to read, or all
@@ -7801,18 +8383,42 @@ function spanFrom(scene, {start, end, state}, goesOn) {
 }
 // Is a take on its way for this sentence?
 const saidAgain = (scene, k) => freshOf(scene).some(({span}) => span && k >= span[0] && k < span[1]);
+// Where the sentences of a choice (`scene.choices`) are in the line, [from, to): where they
+// are written so, the nearest to where they were; null when they were changed since.
+function choicePlace({text}, {at, sentences}) {
+  const all = sentencesOf(text).map(([start, end]) => text.slice(start, end));
+  const [from] = all.flatMap((_, k) => sentences.every((one, n) => all[k + n] === one) ? [k] : []).sort((a, b) => Math.abs(a - at) - Math.abs(b - at));
+  return from === undefined ? null : [from, from + sentences.length];
+}
+// Then it is told by the words in it (`findWays`), and until that is known by where they were.
+const waysKept = new WeakMap();
+function placeOfChoice(scene, one) {
+  const hit = waysKept.get(one), count = sentencesOf(scene.text).length, from = Math.min(one.at, count - 1);
+  return choicePlace(scene, one) || hit && hit.text === scene.text && hit.place || [from, Math.min(from + one.sentences.length, count)];
+}
+// The first sentences of those there is a choice for now, but the ones being said once more.
+const choicesAt = scene => [...new Set(openChoices(scene).map(one => placeOfChoice(scene, one)[0]))].sort((a, b) => a - b).filter(k => !saidAgain(scene, k));
+const choiceAt = (scene, k) => openChoices(scene).find(one => { const [from, to] = placeOfChoice(scene, one); return k >= from && k < to; });
+// What the scene itself says twice, not before its words are known: until then nothing tells where to cut.
+const canHear = (scene, one) => one.takes.length > 0 || knownWords(scene)?.all !== false;
+const onlyChoices = (scene, fixes) => fixes.length > 0 && fixes.every(k => choiceAt(scene, k));
+const fixText = (scene, fixes) => onlyChoices(scene, fixes) ? 'Choose a version' : 'Fix mistakes';
+const fixTitle = (scene, fixes) => onlyChoices(scene, fixes) ? 'Hear each version, then say which one stays' : FIX_TITLE;
 // The sentences to say again because of a word or more, by their places in the
-// line. None of a line kept as written, nor one said again already; and none
-// without a speech key: a take not heard leaves no place known for the next one.
+// line, and those with a version to choose. None of a line kept as written, nor one said
+// again already; and none without a speech key: a take not heard leaves no place known for
+// the next one.
 function toFix(scene) {
-  const sentences = hasKey() && scene.status !== 'override' && sceneSentences(scene);
-  return (sentences || []).flatMap((one, k) => wentWrong(one) && !saidAgain(scene, k) ? [k] : []);
+  const sentences = hasKey() && scene.status !== 'override' && sceneSentences(scene), choices = openChoices(scene).map(one => placeOfChoice(scene, one));
+  const wrong = (sentences || []).flatMap((one, k) => wentWrong(one) && !saidAgain(scene, k) && !choices.some(([from, to]) => k >= from && k < to) ? [k] : []);
+  return [...wrong, ...choicesAt(scene).filter(k => canHear(scene, choiceAt(scene, k)))].sort((a, b) => a - b);
 }
 // The same when R is for them: all is read, and a paragraph went wrong, or a few
 // words in many. Not when all of several did (a take to do again), nor for one
 // with a retake to cut, which may be all that is wrong.
 function fixesNext(scene) {
   const unread = unreadOf(scene), paras = unread && !unread.includes(true) && sceneParagraphs(scene);
+  if (paras && openChoices(scene).length) return toFix(scene);
   if (!paras || paras.length > 1 && paras.every(({state}) => state === 'look')) return [];
   const once = paras.filter(({ops}) => !ops.some(op => op.retake)), few = scene.status !== 'ok' && once.length === paras.length;
   const wrong = once.filter(({state}) => few || state === 'look').map(para => sentencesIn(scene.text, para)), fixes = toFix(scene);
@@ -7848,6 +8454,9 @@ async function readAllLevels() {
     }
   } finally { readingAll = false; }
 }
+// What is said twice, and has a version to choose, by the same names everywhere.
+const saidTwice = count => count === 1 ? 'something said twice' : count + ' things said twice';
+const toChoose = count => countOf({length: count}, 'version') + ' to choose';
 // What the check suggests for a scene, shown in the scene list
 // too: silent gaps to shorten, retakes to cut.
 function sceneSuggestions(scene) {
@@ -7855,9 +8464,9 @@ function sceneSuggestions(scene) {
   if (offeredGaps(scene).length) out.push({icon: 'squeeze', tone: 'warn', text: 'silent gaps to shorten'});
   const sounds = oddSounds(scene).length;
   if (sounds) out.push({icon: 'listen', tone: 'warn', text: sounds === 1 ? 'a sound to check' : sounds + ' sounds to check'});
-  const retakes = scene.status !== 'override' && VERDICTS.includes(scene.status) ? sceneRetakes(scene).length : 0;
-  if (retakes) out.push({icon: 'scissors', tone: 'bad',
-                         text: retakes === 1 ? 'a retake to cut' : retakes + ' retakes to cut'});
+  const retakes = sceneTwice(scene).cuts.length, choices = openChoices(scene).length;
+  if (retakes) out.push({icon: 'scissors', tone: 'bad', text: saidTwice(retakes)});
+  if (choices) out.push({icon: 'mic', tone: 'bad', text: toChoose(choices)});
   return out;
 }
 // Those of these scenes that have some, as [scene, what is suggested]: what tells is read
@@ -7866,7 +8475,7 @@ async function openSuggestions(scenes) {
   const open = [];
   for (const scene of scenes) {
     await readLevels(scene.clips);
-    while (!knownWords(scene)) await wordsCache.get(scene.clips).read;
+    await readWords(scene);
     const list = sceneSuggestions(scene);
     if (list.length) open.push([scene, list]);
   }
@@ -8320,20 +8929,21 @@ const FIX_TITLE = 'Only the words that went wrong, a sentence at a time: hear it
 // is in it or, opened from it, at its place in the text.
 function drawGuide(scene, analysis, partial) {
   const {status} = scene, working = status === 'working';
-  const fixNext = fixesNext(scene).length > 0;
-  const sayAgain = fixNext ? 'Press R to fix the mistakes one by one.'
+  const nextFixes = fixesNext(scene), fixNext = nextFixes.length > 0;
+  const choices = working ? [] : choicesAt(scene), others = choices.length ? nextFixes.filter(k => !choiceAt(scene, k)).length : 0, isUnheard = !openChoices(scene).every(one => canHear(scene, one));
+  const sayAgain = isUnheard ? 'Check it to hear them and choose.' : onlyChoices(scene, nextFixes) ? 'Press R to hear them and choose.' : fixNext ? 'Press R to fix the mistakes one by one.'
     : hasKey() ? 'Press R and say the words in red again: only what you say is replaced.' : 'Press R and read it again, whole sentences.';
   const halfway = halfwayText(scene), next = neighbor(1), found = ui.findings, missing = goesOnFrom(scene);
   const gaps = working ? [] : offeredGaps(scene), kinds = kind => found.filter(one => one.kind === kind);
   const retakes = kinds('retake'), looks = kinds('look');
-  const todo = [gaps.length && countOf(gaps, 'silent gap'), retakes.length && countOf(retakes, 'retake'),
+  const todo = [choices.length && toChoose(choices.length), others > 0 && countOf({length: others}, 'more sentence') + ' to fix', gaps.length && countOf(gaps, 'silent gap'), retakes.length && saidTwice(retakes.length),
                 kinds('sound').length && countOf(kinds('sound'), 'sound') + ' to check',
                 looks.length && looks.length < ui.result.querySelectorAll('.para').length && countOf(looks, 'paragraph') + ' to look at'].filter(Boolean).join(' · ');
   const open = status === 'mismatch' || status === 'close', wrong = analysis && !halfway && open && scene.ratio < SIMILAR_ENOUGH;
   const cleaning = cleaningUp(scene);
   // Trying again may never help: the narrator's ears decide.
   const refused = !working && status === 'unchecked' && scene.clips.map(({src}) => sources.get(src)).find(src => src.refused);
-  const toCheck = scene.clips.length > 0 && !working && !cleaning && (status === 'unchecked' || !scene.transcript);
+  const toCheck = scene.clips.length > 0 && !working && !cleaning && (status === 'unchecked' || !scene.transcript || isUnheard);
   const both = (...texts) => texts.filter(Boolean).join(' · ');
   const [tone, says, note] =
     cleaning ? ['', freshOf(scene).some(take => take.listening) ? 'Listening to your take…' : 'Cleaning up your take…', missing ? 'You can press R and go on.' : '']
@@ -8345,6 +8955,7 @@ function drawGuide(scene, analysis, partial) {
         hasKey() ? 'The check compares the audio with the text.' : 'With your speech key in Settings, every take is checked by itself.']
     : !scene.transcript ? scene.checked ? ['bad', 'Nothing was heard in this audio', 'Play it: is it silence, or only music?']
                                         : ['', 'Restored from your saved work', 'Check it to see the result.']
+    : choices.length && !missing ? ['fix', todo, sayAgain]
     : wrong ? ['bad', both(status === 'close' ? 'Close to the text' : "Doesn't match the text", todo),
         missing ? 'A part of it is missing. Press R to record it.'
           : analysis.extraHeard && !retakes.length ? 'Words that are not in it were heard, in red: click them to hear them or delete them.'
@@ -8356,7 +8967,7 @@ function drawGuide(scene, analysis, partial) {
   const button = (main, label, onclick, title, glyph, key) =>
     h('button', {class: 'btn sm' + (main ? ' primary' : ''), title, onclick}, glyph && icon(glyph, 'sm'), label,
       key && keyHint(key));
-  const cutNow = prefs.flag('check.cutRetakes', true), fixes = working || cleaning ? [] : toFix(scene);
+  const cutNow = prefs.flag('check.cutRetakes', true), fixes = working || cleaning ? [] : toFix(scene), cutFirst = retakes.length > 0 && !fixNext;
   ui.foundAt = h('span', {class: 'found-at'});
   ui.guide.className = 'guide ' + tone;
   ui.guide.replaceChildren(...[
@@ -8368,14 +8979,15 @@ function drawGuide(scene, analysis, partial) {
       h('button', {class: 'btn sm icon', title: 'Go to the one before', 'aria-label': 'Go to the one before', onclick: () => stepFinding(scene, -1)}, icon('left', 'sm')),
       ui.foundAt,
       h('button', {class: 'btn sm icon', title: 'Go to the next one', 'aria-label': 'Go to the next one', onclick: () => stepFinding(scene, 1)}, icon('right', 'sm'))) : null,
-    fixes.length ? button(fixNext, 'Fix mistakes', () => openFixes(scene, fixes), FIX_TITLE, 'wrench', fixNext && 'R') : null,
-    gaps.length ? button(!fixNext, gaps.length === 1 ? 'Shorten it' : 'Shorten all ' + gaps.length, () => shortenGaps(scene, gaps).catch(say),
+    fixes.length ? button(fixNext, fixText(scene, fixes), () => openFixes(scene, fixes), fixTitle(scene, fixes), 'wrench', fixNext && 'R') : null,
+    retakes.length ? button(cutFirst, cutNow ? 'Cut what was said twice' + (retakes.length > 1 ? ' (' + retakes.length + ')' : '') : 'See what was said twice',
+      () => cutNow ? onRetake(scene, sceneTwice(scene).cuts, 'cut') : openFirst(scene, 'retake'), null, 'scissors') : null,
+    kinds('sound').length ? button(false, kinds('sound').length > 1 ? 'Check the sounds' : 'Check the sound', () => openFirst(scene, 'sound'), 'Hear it, then cut it or keep it', 'listen') : null,
+    gaps.length ? button(!fixNext && !cutFirst, gaps.length === 1 ? 'Shorten it' : 'Shorten all ' + gaps.length, () => shortenGaps(scene, gaps).catch(say),
       'Silence inside a sentence goes down to ' + SENTENCE_KEEP + ' s, the rest to about ' + pauseSettings().goal + ' s (the lengths are under P)', 'squeeze') : null,
-    cutNow && retakes.length > 1 ? button(false, 'Cut all ' + retakes.length + ' retakes',
-      () => onRetake(scene, sceneRetakes(scene), 'cut'), null, 'scissors') : null,
-    analysis && !partial && !working && !halfway && !retakes.length && analysis.ops.some(op => op.kind !== 'eq')
+    analysis && !partial && !working && !halfway && !retakes.length && !openChoices(scene).length && analysis.ops.some(op => op.kind !== 'eq')
       ? button(false, 'Use what I said', () => useWhatWasSaid(scene, analysis.ops), 'Rewrite the text to the words the check heard', 'refresh') : null,
-    refused || !working && open && (!halfway || scene.ratio >= STT_OK)
+    refused || !working && open && !scene.choices.length && (!halfway || scene.ratio >= STT_OK)
       ? button(false, 'Keep the text', () => keepText(scene), 'The audio is right: no more checks of this scene', 'check') : null,
     toCheck ? button(hasKey(), 'Check', () => checkScene(scene), null, 'listen', 'C') : null,
     tone === 'done' && next !== scene ? button(true, 'Next scene', () => showScene(next), null, null, 'J') : null,
@@ -8432,7 +9044,7 @@ function placeFindings(scene, paras) {
     found.push(one);
   };
   const toks = tokenStream(scene.transcript, charBased), cutNow = prefs.flag('check.cutRetakes', true);
-  if (scene.status !== 'override') for (const cut of sceneRetakes(scene)) {
+  for (const cut of sceneTwice(scene).cuts) {
     const {from, to, stays} = cut, does = () => onRetake(scene, [cut], cutNow ? 'cut' : 'select');
     tag('retake', from, 'said twice?', (stays < from ? 'Said again, not whole or out of its place. The one before it stays' : 'Said again right after. The last one stays') +
       ', this one goes: "' + joinDisplays(toks.slice(from, to), charBased) + '"', [from, to],
@@ -8458,10 +9070,12 @@ function placeFindings(scene, paras) {
          keep(gap)]);
     }
   }
+  for (const el of ui.result.querySelectorAll('.choice')) found.push({kind: 'choice', el, lit: []});
   // The paragraph to go on from has its own button, and the guide says so.
   const from = goesOnFrom(scene), goesOn = para => from && para.start <= from.start && from.start < para.end;
   if (scene.status !== 'override') [...ui.result.querySelectorAll('.para')].forEach((row, k) => {
-    if (paras[k].state === 'look' && !goesOn(paras[k]) && !found.some(one => one.kind === 'retake' && row.contains(one.el)))
+    const isTryOnly = row.querySelector('.twice') && !row.querySelector('.del, .ins:not(.twice)');   // what goes with an answer below it
+    if (paras[k].state === 'look' && !isTryOnly && !goesOn(paras[k]) && !found.some(one => ['retake', 'choice'].includes(one.kind) && row.contains(one.el)))
       found.push({kind: 'look', el: row.lastChild.lastChild, lit: []});
   });
   return found.sort((a, b) => a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
@@ -8498,8 +9112,15 @@ function openFinding(one = null) {
   if (foundAt() < 0) one.bubble.scrollIntoView({block: 'nearest'});   // a word clicked: it is there
   else one.el.scrollIntoView({block: 'center'});
 }
-function stepFinding(scene, by) {
+function showResult(scene) {
   if (scene.view.editing) { scene.view.editing = false; drawCheck(scene); }
+}
+function openFirst(scene, kind) {
+  showResult(scene);
+  openFinding(ui.findings.find(one => one.kind === kind));
+}
+function stepFinding(scene, by) {
+  showResult(scene);
   const n = ui.findings.length, at = foundAt();
   if (n) openFinding(ui.findings[at < 0 ? (by > 0 ? 0 : n - 1) : (at + by + n) % n]);
 }
@@ -8526,18 +9147,19 @@ function drawResult(scene, paras) {
       'aria-label': title + ' (paragraph ' + (k + 1) + ')', onclick}, icon(glyph, 'sm'), h('span', {class: 'label', text: label}));
     return h('div', {class: 'para-does'},
       button(goesOn, what, 'mic', right ? 'Record again' : 'Record from here', () => startRecording(scene, spanFrom(scene, para, goesOn))),
-      mine.length ? button(false, FIX_TITLE, 'wrench', 'Fix mistakes', () => openFixes(scene, mine)) : null);
+      mine.length ? button(false, fixTitle(scene, mine), 'wrench', fixText(scene, mine), () => openFixes(scene, mine)) : null);
   };
   const diff = h('div', {class: 'diff'}, ...paras.map((para, k) => {
-    const {state} = para, [glyph, title] = PARA_LOOKS[state], busy = state === 'unknown' && (scene.status === 'working' || cleaningUp(scene));
+    const [first, end] = sentencesIn(scene.text, para), choices = openChoices(scene).filter(one => { const [from] = placeOfChoice(scene, one); return from >= first && from < end && !saidAgain(scene, from); });
+    const state = choices.length ? 'look' : para.state, [glyph, title] = PARA_LOOKS[state], busy = state === 'unknown' && (scene.status === 'working' || cleaningUp(scene));
     return h('div', {class: 'para ' + state}, h('span', {title: busy ? 'Listening…' : title}, statusIcon(busy ? 'working' : glyph)), texts[k],
-      buttons(para, k));
+      ...choices.map(one => scene.view.editing ? h('div', {class: 'choice'}) : choiceBox(scene, one)), buttons(para, k));   // not seen while the text is edited
   }));
   // Without the paragraphs not read yet, already there as written.
   const sentences = paras.some(({ops}) => ops.length) ? sceneSentences(scene, paras) : [];
   const pieces = resultPieces(resultOps(paras, sentences), scene.text, marksOn() ? scene.camera : [], scene.pauses, showWritten, jobCharBased())
     .filter(({para}) => paras[para].state !== 'none');
-  const missed = canSayExamples() ? missedRuns(pieces) : new Map();
+  const missed = canSayExamples() ? missedRuns(pieces) : new Map(), {tries} = sceneTwice(scene);
   let box = null, boxOf = null, row = -1, grey = null;   // where the pieces go: a passage's own mark, or its row, or the grey end of it
   for (const {op, text, pause, idle, passage, para} of pieces) {
     const greys = op && op.unread && (para !== row || !grey);
@@ -8557,10 +9179,10 @@ function drawResult(scene, paras) {
       // whose head was reworded away), so it reads as one.
       const cls = op.unknown ? 'unknown' : op.phantom ? 'ins' : op.kind !== 'eq' && !(op.unread && op.kind === 'del') ? op.kind : null;
       const audio = op.unknown && op.kind === 'ins';   // the not-transcribed part itself
-      const say = missed.get(op);
-      box.append(h('span', {class: audio ? 'unknown audio' : cls, text: audio ? UNCHECKED_AUDIO : text, 'data-at': op.at,
+      const say = missed.get(op), isTry = op.retake && isAmong(op.at, tries);
+      box.append(h('span', {class: audio ? 'unknown audio' : isTry ? 'ins twice' : cls, text: audio ? UNCHECKED_AUDIO : text, 'data-at': op.at,
                             'data-say': say && say.text, onclick: say && (() => sayExample(say.text)),
-                            title: op.unknown ? 'Not checked yet' : op.unread && op.kind === 'del' ? 'Not read yet' : op.kind === 'del' ? 'In the text, not heard' + (say ? '. Click to hear how it is said' : '') : null}));
+                            title: op.unknown ? 'Not checked yet' : isTry ? TWICE_TITLE : op.unread && op.kind === 'del' ? 'Not read yet' : op.kind === 'del' ? 'In the text, not heard' + (say ? '. Click to hear how it is said' : '') : null}));
     }
   }
   ui.result.replaceChildren(diff);
@@ -8615,6 +9237,7 @@ async function heardShare(scene) {
   }
   return [on, sceneLength(clips)];
 }
+const TWICE_TITLE = 'Said twice: choose which one stays';
 // Heard words become clickable (play from there) and follow playback. Those in red
 // that are too many can go.
 async function linkWords(scene, drawn, heard) {
@@ -8623,7 +9246,7 @@ async function linkWords(scene, drawn, heard) {
   ui.words = [...ui.result.querySelectorAll('[data-at]')].map(el => {
     const [start, end] = times[+el.dataset.at];
     el.classList.add('seekable');
-    el.title = (el.classList.contains('ins') ? 'Heard, not in the text. ' : '') + 'Go to ' + preciseClock(start);
+    el.title = (el.classList.contains('twice') ? TWICE_TITLE + '. ' : el.classList.contains('ins') ? 'Heard, not in the text. ' : '') + 'Go to ' + preciseClock(start);
     el.onclick = () => { scene.view.sel = null; movePlayhead(scene, start); };
     return {el, start, end};
   });
@@ -8651,12 +9274,12 @@ async function wordsOf(scene) {
 // Plays what was said where these `changes` are (`changesIn`), one after another:
 // only the words heard there, or with none the one before and the one after.
 async function hearChanges(scene, changes) {
+  await readLevels(scene.clips);
   const said = await wordsOf(scene), stretches = [];
   if (!said) { toast(STILL_COMING); return; }
-  const cut = (k, side) => wordCut(said.sound, PEAK_RATE, said.words, said.wordAt(k), side);
   for (const {first, last, before, after} of changes) {
     if ((first ?? before ?? after) === undefined) continue;   // nothing was heard next to it either
-    const from = cut(first ?? before ?? after - 1, -1), to = cut(last ?? after ?? before + 1, 1), near = stretches.at(-1);
+    const [from, to] = partSaid(said.sound, PEAK_RATE, said.words, said.wordAt(first ?? before ?? after - 1), said.wordAt(last ?? after ?? before + 1)), near = stretches.at(-1);
     if (near && from < near[1]) near[1] = to;   // the word between two is not played twice
     else stretches.push([from, to]);
   }
@@ -8690,7 +9313,7 @@ const cutSound = (scene, {start, end, at}) => cutWords(scene, [{first: 0, last: 
   (sound, rate, words) => wordsOut(sound, rate, words.toSpliced(at, 0, ['', start, end]), at, at + 1), 'The sound was');
 // The tries that go (`findRetakes`): one played, with the one that stays (after it,
 // about as many words) to compare them, or selected on the waveform, as "Cut
-// retakes at once" turned off in Settings leaves it; or cut, all of them as one step.
+// what was said twice in one click" turned off in Settings leaves it; or cut, all of them as one step.
 async function onRetake(scene, tries, action) {
   const toks = tokenStream(scene.transcript, jobCharBased()), heard = ({from, to}) => joinDisplays(toks.slice(from, to), jobCharBased());
   const changes = tries.map(one => ({first: one.from, last: one.to - 1, heard: heard(one)})), [{from, to, stays}] = tries;
@@ -8702,7 +9325,7 @@ async function onRetake(scene, tries, action) {
   scene.view.playhead = cuts[0][0];
   redrawTimeline();
   updateTransport();
-  toast('The retake is selected on the waveform: press Delete to cut it.');
+  toast('What was said twice is selected on the waveform: press Delete to cut it.');
 }
 // The words the card outlines. While playing, the word under the playhead
 // (the word just said lingers a moment into the pause). Otherwise: every
@@ -8735,6 +9358,153 @@ function highlightWord(scene) {
   ui.nowWords = now;
   ui.nowCls = cls;
 }
+
+// -------------------------------------------------------- choosing a version ---
+// A sentence said again can have right what was wrong before, and wrong what was right. The
+// scene keeps the one before until the narrator has heard both (`scene.choices`).
+// The ways it can be (`findWays`), for these clips and this line. Undefined while they are
+// looked up: the card is drawn again then.
+function knownWays(scene, one) {
+  const {clips, text} = scene, hit = waysKept.get(one), isNow = hit && hit.clips === clips && hit.text === text;
+  if (isNow && hit.edition === heardEdition) return hit.ways;
+  const entry = {...isNow && hit, clips, text, edition: heardEdition};
+  waysKept.set(one, entry);
+  findWays(scene, one).catch(error => { say(error); return {line: '', ways: waysUnread(scene, one)}; }).then(found => {
+    for (const way of found.ways) {
+      // A scene of its own, `of` the one it is for: what plays it. The same one while it sounds the same.
+      const same = (entry.ways || []).find(({key, clips}) => key === way.key && isSameSound(clips, way.clips));
+      way.scene = same ? same.scene : {of: scene, clips: way.clips, view: {playhead: 0}};
+    }
+    Object.assign(entry, {waits: false}, found);
+    if (waysKept.get(one) === entry && openChoices(scene).includes(one)) drawScene(scene);
+  });
+  return entry.ways;
+}
+// With no words known, or none that tell the place: each whole take after the clips, and the
+// clips. None of what the scene itself says twice: only its words tell where to cut.
+function waysUnread({clips}, {takes}) {
+  const wayOf = (key, name, list, from = 0) => ({key, name, clips: list, ops: [], heard: true, from, to: sceneLength(list)});
+  return takes.length ? [...takes.map(take => ({...wayOf(take.src, stem(sources.get(take.src).name), [...clips, take], sceneLength(clips)), isAdded: true})), wayOf(ONE_BEFORE, ONE_BEFORE, clips)] : [];
+}
+// {place, line, ways, best, waits}: where it is, its text, and each way as {key, name, clips,
+// from, to, ops, mistakes, heard, scene}: the scene's clips with it, the seconds of them it is
+// said in, its words compared with that text and how many are wrong (undefined: not compared),
+// whether there are any, and what plays it. Where the scene, or a take, says it more than once
+// (`saidTwiceIn`), each time to hear is one; those of the scene are `isOwn`. `best`: the one with
+// the fewest wrong, of as many the first of the right parts of both, the takes (the last time
+// first), the one before; a try that stopped, so `isPiece`, only with fewer than a whole one.
+// `waits`: something in the scene is not heard yet, and its place cannot be told before.
+const ONE_BEFORE = 'The one before', WAY_AROUND = 0.2;   // s of the pauses around it, played too
+async function findWays(scene, one) {
+  const {clips, text} = scene, {takes} = one, charBased = jobCharBased(), exact = choicePlace(scene, one), unread = waysUnread(scene, one);
+  await readLevels([...clips, ...takes]);
+  const old = await heardWords(clips, text), all = sentencesOf(text), ends = wordsTo(text, charBased);
+  if (!old.all) return {line: '', ways: unread, waits: hasKey() && !clips.some(({src}) => sources.get(src).refused)};
+  const twiceIn = words => saidTwiceIn(text, words.map(([word]) => word), charBased);
+  const hears = await Promise.all(takes.map(async take => {   // of what it says twice, `own` has the one that stays
+    const {all, words: said} = await heardWords([take], text), own = lastTimes(text, said, charBased);
+    return {all, take, said, twice: twiceIn(said), own, words: own.map(k => said[k])};
+  }));
+  const near = exact ? [] : hears.flatMap(({all, words}) => {
+    const parts = all && takeParts(text, old.words, words, charBased);
+    return parts ? weighTake(text, old.words, words, parts, charBased).asks : [];
+  });
+  const place = exact || near.sort((a, b) => Math.abs(a[0] - one.at) - Math.abs(b[0] - one.at))[0] || placeOfChoice(scene, one);
+  const line = text.slice(all[place[0]][0], all[place[1] - 1][1]);
+  const wayOf = async (key, name, list) => {
+    await globalThis.scheduler?.yield?.();   // each takes a moment on a long line: the page answers in between
+    // Without what is only said twice in it: that is to cut, not wrong.
+    const {words: heard} = await heardWords(list, text), words = lastTimes(text, heard, charBased).map(k => heard[k]), places = readAlong(text, words, charBased);
+    const [a, b] = [place[0] ? places[ends[place[0]]].begins : 0, place[1] < all.length ? places[ends[place[1]]].begins : words.length], its = words.slice(a, b);
+    const ops = diffOps(line, hearingOf(its).text, charBased);
+    return {key, name, clips: list, ops, heard: its.length > 0, mistakes: mistakesIn(readAlong(line, its, charBased)),
+            from: its.length && Math.max(its[0][1] - WAY_AROUND, a ? words[a - 1][2] : 0), to: its.length && Math.min(its.at(-1)[2] + WAY_AROUND, b < words.length ? words[b][1] : sceneLength(list))};
+  };
+  // The scene with the last of its own tries, and what goes into it: those before, and the takes.
+  const isKept = scene.status === 'override', mine = twiceIn(old.words).filter(({at: [from, to]}) => from >= place[0] && to <= place[1]), goes = mine.flatMap(({cuts}) => cuts);
+  const kept = lastTimes(text, old.words, charBased), last = kept.map(k => old.words[k]), places = readAlong(text, last, charBased), put = (list, said, parts) =>
+    putParts(clips, list, partsAmong(parts, kept, old.words.length, goes), old.words, said, soundOf(clips), soundOf(list), PEAK_RATE, goes);
+  const mixes = [], addWay = async (key, name, list, said, parts, own = [...said.keys()]) => {
+    const [now, mix] = waysOf(text, last, own.map(k => said[k]), parts, place, charBased);
+    const way = (key, name, parts) => wayOf(key, name, put(list, said, parts.map(part => ({...part, said: part.said.flatMap(([from, to]) => runsOf(own.slice(from, to)))}))));
+    if (mix) mixes.push(await way('both', 'The right parts of both', mix));
+    return way(key, name, now);
+  };
+  // Each time the scene, or a take, says it, in order: the tries to hear, and the one that stays (`stay`).
+  const timesOf = async (twice, key, name, list, said, stay) => {
+    const count = Math.max(1, ...twice.map(({times}) => times.length)), ways = [];
+    for (let n = 0; n < count; n++) {
+      const tries = twice.flatMap(({times}) => times[n - count + times.length] || []).filter(({stays}) => !stays), its = name(timeOf(n, count));
+      if (!tries.length) ways.push(await stay(its));
+      else if (tries.some(({isAsked}) => isAsked)) ways.push({...await addWay(key + '#' + n, its, list, said, tries.map(one => tryPart(places, one))),
+        isPiece: !tries.every(({reads: [from, to]}) => ends.includes(from) && ends.includes(to))});
+    }
+    return ways;
+  };
+  const asked = isKept ? [] : mine.filter(({isAsked}) => isAsked), news = [];
+  for (const [k, {all, take, said, twice, own, words}] of hears.entries()) {
+    const name = takes.length === 1 ? 'The new one' : unread[k].name, parts = all && takeParts(text, last, words, charBased, exact);
+    news.push(await timesOf(parts ? twice.filter(({isAsked, at: [from, to]}) => isAsked && from >= place[0] && to <= place[1]) : [], take.src, time => time ? name + ', the ' + time : name, [take], said,
+                            async name => parts ? addWay(take.src, name, [take], said, parts, own) : unread[k]).then(ways => ways.filter(way => !isSameSound(way.clips, clips))));   // some of what it says does not go in
+  }
+  const own = (await timesOf(asked, '', time => time ? 'The ' + time : ONE_BEFORE, clips, old.words, name => asked.length ? wayOf('stays', name, put([], [], [])) : wayOf(ONE_BEFORE, name, clips))).map(way => ({...way, isOwn: true}));
+  // A try that stopped has the rest of another: of those as right, a whole one.
+  const fewest = list => list.reduce((best, way) => !best || way.mistakes < best.mistakes || way.mistakes === best.mistakes && best.isPiece && !way.isPiece ? way : best, null);
+  const isKnown = ({heard, mistakes}) => heard && mistakes !== undefined, others = [...news, own], known = others.flat().filter(isKnown), mix = fewest(mixes);
+  const isBetter = mix && known.every(({mistakes}) => mix.mistakes < mistakes), best = isBetter ? mix : fewest(others.flatMap(list => list.toReversed()).filter(isKnown));
+  return {place, line, ways: [...isBetter ? [mix] : [], ...others.flat()], best: best && best.key};
+}
+// "first time", as a version is named: the one `n` of `count`; nothing when it is the only one.
+const timeOf = (n, count) => count > 1 && (count > 2 ? n + 1 + (['st', 'nd', 'rd'][n] || 'th') : n ? 'last' : 'first') + ' time';
+function hearWay(way) {
+  if (prompter.fix) {
+    prompter.fix.heard = way.key;
+    if (document.activeElement) document.activeElement.blur();   // Enter takes it, and does not play it again
+  }
+  for (const row of document.querySelectorAll('.way')) row.classList.toggle('last', row.way === way);
+  if (playingScene(way.scene)) stopPlayback();
+  else playScene(way.scene, way.from, way.to);
+}
+async function chooseWay(scene, one, way) {
+  const {clips, ways, waits} = waysKept.get(one), stays = way.key === ONE_BEFORE;
+  if (scene.looking || clips !== scene.clips || waits && !stays || !openChoices(scene).includes(one)) { toast(STILL_COMING); return; }
+  if (!stays && !canEdit()) return;
+  stopPlayback();
+  if (way.heard) scene.view.playhead = way.from;
+  const [from, to] = placeOfChoice(scene, one), {fix} = prompter;
+  await commit(scene, stays ? clips : way.clips, scene.choices.filter(other => other !== one));
+  toast((stays ? 'It stays as it was, without the new recording.' : way.isAdded ? way.name + ' is at the end of the scene, and nothing was taken out.' : way.key === 'both' ? 'The right parts of both are in the scene now.' : way.isOwn && one.takes.length ? 'The new recording was let go, and the rest of what was said twice is cut out.' : one.takes.length ? (ways.length > 2 ? 'The other versions were let go.' : 'The other version was let go.') : 'The rest of what was said twice is cut out.') + ' Ctrl+Z brings the choice back.');
+  if (!fix || prompter.fix !== fix) return;
+  // Its own mistakes are next, or the next step.
+  await readWords(scene);
+  const its = toFix(scene).filter(k => k >= from && k < to), sentences = sceneSentences(scene) || [];
+  fix.list.splice(fix.at, 1, ...its.map(k => ({k, heard: sentences[k]})));
+  showFix(fix.at);
+}
+// The choice, as the card and "Fix mistakes" (which has `keys`) show it: each way with what
+// to hear, its words and the button that takes it.
+function choiceBox(scene, one, keys = false) {
+  const ways = knownWays(scene, one), {line, best, waits} = waysKept.get(one), charBased = jobCharBased(), isTwice = !one.takes.length, asks = isTwice ? TWICE_ASKS : CHOICE_ASKS;
+  const rows = ways ? ways.map((way, k) => {
+    const {key, name, ops, mistakes, heard, isAdded, isOwn} = way, stays = key === ONE_BEFORE;
+    const words = resultPieces(ops.map(op => ({...op, row: 0})), line, [], [], true, charBased)
+      .map(({op, text}) => op && (op.kind !== 'eq' || op.phantom) ? h('span', {class: op.phantom ? 'ins' : op.kind, text}) : text);
+    const says = !heard ? 'not recorded' : mistakes === undefined ? 'not checked' : mistakes ? countOf({length: mistakes}, charBased ? 'character' : 'word') + ' wrong' : 'all right';
+    const listen = h('button', {class: 'btn sm hear', title: 'Hear it', 'aria-label': 'Hear it: ' + name, disabled: !heard, onclick: () => hearWay(way)},
+      icon('play', 'sm'), keys && keyHint(String(k + 1)));
+    listen.way = way;
+    const row = h('div', {class: 'way' + (keys && prompter.fix.heard === key ? ' last' : '')}, listen,
+      h('div', {}, h('b', {text: name}), h('span', {class: mistakes === 0 ? 'right' : 'wrong', text: says}), h('div', {class: 'diff'}, ...words)),
+      h('button', {class: 'btn sm' + (key === best ? ' primary' : ''), disabled: waits && !stays,
+                   title: isTwice ? 'The rest of what was said twice is cut out' : stays ? 'The new recording is let go' : isOwn ? 'The new recording is let go, and the rest of what was said twice is cut out' : isAdded ? 'Nothing is taken out' : 'It takes the place of the one before',
+                   onclick: () => chooseWay(scene, one, way).catch(say)}, stays ? 'Keep it' : isAdded && !waits ? 'Add it at the end' : 'Use it', keys && keyHint('Enter')));
+    row.way = way;
+    return row;
+  }) : [h('div', {class: 'way', text: 'Getting them ready…'})];
+  return h('div', {class: 'choice', role: 'group', tabindex: -1, 'aria-label': asks}, h('b', {text: asks}),
+    ways && !ways.length ? h('div', {text: 'They can be heard once the whole scene is checked.'}) : waits && h('div', {text: 'You can use the new one once the whole scene is checked.'}), ...rows);
+}
+const CHOICE_ASKS = 'Said again, with a new mistake. Which version stays?', TWICE_ASKS = 'Said more than once, and not the same. Which one stays?';
 
 // --------------------------------------------------------------- audio card ---
 // The audio is a player docked to the bottom of the screen: one bar (record,
@@ -8866,9 +9636,10 @@ function updateTransport() {
   const playing = playingScene(scene);
   // Only when it flips: swapped every frame, the icon under the pointer was
   // replaced between mousedown and mouseup and the click never happened.
-  for (const button of [ui.playBtn, ui.fixListen]) if (button.dataset.playing !== String(playing)) {
-    button.dataset.playing = playing;
-    button.firstChild.replaceWith(icon(playing ? 'pause' : 'play', 'sm'));
+  const buttons = [[ui.playBtn, playing], [ui.fixListen, playing], ...[...document.querySelectorAll('.hear')].map(button => [button, playingScene(button.way.scene)])];
+  for (const [button, isOn] of buttons) if (button.dataset.playing !== String(isOn)) {
+    button.dataset.playing = isOn;
+    button.firstChild.replaceWith(icon(isOn ? 'pause' : 'play', 'sm'));
   }
   highlightWord(scene);
   const total = sceneLength(scene.clips);
@@ -8912,6 +9683,7 @@ function nudgePlayhead(scene, dir) {
   movePlayhead(scene, clamp(at + dir, 0, sceneLength(scene.clips)));
 }
 function togglePlay(scene) {
+  if (playingVersion(scene)) { stopPlayback(); return; }
   if (playingScene(scene)) {
     if (player.playing) scene.view.playhead = playheadNow();
     stopPlayback();
@@ -9210,7 +9982,7 @@ function pressRecord(scene) {
   if (recorder.phase !== 'idle') { stopRecording(); return; }
   const {fix, reading} = prompter, fixes = reading ? [] : fixesNext(scene);
   if (reading) closePrompter();   // what it shows is recorded
-  if (fix) startRecording(scene, [fix.list[fix.at].k, fix.list[fix.at].k + 1]);
+  if (fix) startRecording(scene, fixChoice().span);
   else if (fixes.length) openFixes(scene, fixes);
   else startRecording(scene, nextSpan(scene));
 }
@@ -9220,8 +9992,8 @@ function recordText(scene) {
   if (prompter.reading) return 'Record this text';
   if (!scene.clips.length && !cleaningUp(scene)) return 'Record this scene';
   if (!unreadOf(scene)) return 'Record another take';
-  const from = goesOnFrom(scene);
-  return from ? 'Go on from ' + from.words : fixesNext(scene).length ? 'Fix mistakes' : 'Record the whole scene again';
+  const from = goesOnFrom(scene), fixes = fixesNext(scene);
+  return from ? 'Go on from ' + from.words : fixes.length ? fixText(scene, fixes) : 'Record the whole scene again';
 }
 function drawRecorder() {
   if (!ui.recBtn) return;
@@ -9281,13 +10053,14 @@ function drawMeter() {
 // `at` how far in the line the text went, in letters: it moves as fast as the
 // narrator reads (`pace`, letters a second, measured in the takes before) at
 // `speed` %, and any text size or box keeps the place. When the words said are
-// followed, `goal` is where they are in the line, null when they are not, `read`
-// the text up to there and `line` the words of all of it (`spokenWords`). `top`:
+// followed, `goal` is where they are in the line, null when they are not, `still` how
+// long he has talked since it moved, `read` the text up to there and `line` the words
+// of all of it (`spokenWords`). `top`:
 // how far up the text is, in px.
 // `fix`: the mistakes of the scene said again one by one, {list, at, shown, say,
 // marks}: the sentences they are in ({k, heard}: its place in the line, and it as
 // last heard, null once said again), the one there, what is shown of it, what of it
-// the example voice can say (its words in green, then all of it) and those words.
+// the pronunciation voice can say (its words in green, then all of it) and those words.
 // It is there waiting until R; then the next one is, while the take is cleaned up,
 // heard and put in its place.
 // It opens as a narrow column of a few lines, top centre.
@@ -9296,17 +10069,19 @@ const PACE_USUAL = 14, PACE_USUAL_LETTERS = 6;   // before any take; the second 
 const PROMPT_TOP = 8, PROMPT_PAD = 24;   // px over it; beside its text
 const PROMPT_SPEED = [30, 250], PROMPT_SIZE = [28, 96];   // %, px
 const promptPref = (key, fallback, [low, high]) => clamp(parseInt(prefs.get(key, ''), 10) || fallback, low, high);
-const prompter = {open: false, live: false, at: 0, top: 0, goal: null, read: null, line: [], pace: PACE_USUAL, parts: [], hint: '', raf: 0, last: 0, fix: null, reading: false,
+const prompter = {open: false, live: false, at: 0, top: 0, goal: null, still: 0, read: null, line: [], pace: PACE_USUAL, parts: [], hint: '', raf: 0, last: 0, fix: null, reading: false,
                   speed: promptPref('prompt.speed', 100, PROMPT_SPEED), size: promptPref('prompt.size', 50, PROMPT_SIZE),
                   waits: prefs.flag('prompt.waits', true),
                   el: null, pref: 'prompt.box', box: null,
                   home: ([w]) => {
                     const width = PROMPT_WIDTH * prompter.size + 2 * PROMPT_PAD;
-                    return [(w - width) / 2, PROMPT_TOP, width, ui.promptText.offsetTop + (PROMPT_LINES - 1) * promptLine() + promptBars()];
+                    return [(w - width) / 2, PROMPT_TOP, width, promptTall(PROMPT_LINES - 1)];
                   },
                   // The line being read and the next, a few words wide; less
                   // where there is not even that much room.
-                  least: ([w, h]) => [Math.min(w, 6 * prompter.size), Math.min(h, ui.promptText.offsetTop + 2 * promptLine() + promptBars())]};
+                  least: ([w, h]) => [Math.min(w, 6 * prompter.size), Math.min(h, promptTall(2))]};
+// How tall it is with so many lines, its border too, in px. A choice has the words itself (`choiceBox`).
+const promptTall = lines => 2 + promptBars() + (ui.promptText.offsetHeight ? ui.promptText.offsetTop + lines * promptLine() : ui.promptText.parentNode.offsetHeight);
 const promptLine = () => prompter.size * 1.4;   // px
 const promptBars = () => ui.promptBar.offsetHeight + ui.fixBar.offsetHeight;   // one of them, the other is hidden
 const paceKey = () => 'prompt.pace.' + job.locale;
@@ -9315,6 +10090,7 @@ function buildPrompter() {
   ui.promptText = h('div', {class: 'prompt-text'});
   prompter.el = h('div', {class: 'popup prompter', 'data-theme': 'dark', role: 'region', 'aria-label': 'Teleprompter',
     onwheel: event => {
+      if (!ui.promptText.offsetHeight) return;   // a choice, which scrolls by itself
       event.preventDefault();   // the page behind stays
       moveText(event.deltaY / promptLine());
     }}, h('div', {class: 'prompt-fade'}, ui.promptText));
@@ -9332,15 +10108,19 @@ function buildPrompter() {
   ui.fixAt = h('b', {});
   ui.fixBack = button('The one before (←)', () => stepFix(-1), icon('left', 'sm'));
   ui.fixNext = button('The next one (→)', () => stepFix(1), icon('right', 'sm'));
-  ui.fixListen = button('Hear the whole sentence as you said it (Space)', hearFix, icon('play', 'sm'), 'Listen', keyHint('Space'));
-  ui.fixWrong = button('Hear only what went wrong, as you said it (Shift+Space)', () => hearWrong(), icon('play', 'sm'), ui.fixWrongText = h('span', {}), keyHint('Shift+Space'));
-  ui.fixExample = button('Hear the whole sentence in the example voice (E)', () => sayFix(), icon('speaker', 'sm'), 'Example', keyHint('E'));
-  ui.fixGreen = button('Hear only the words in green, in the example voice (Shift+E)', () => sayFix(true), icon('speaker', 'sm'), h('span', {class: 'line', text: 'Green words'}), keyHint('Shift+E'));
+  ui.fixChoice = h('div', {});
+  ui.fixListen = button('What you said: the whole sentence (Space)', hearFix, icon('play', 'sm'), 'All', keyHint('Space'));
+  ui.fixWrong = button('What you said: only the part that went wrong (Shift+Space)', () => hearWrong(), icon('play', 'sm'), ui.fixWrongText = h('span', {text: 'That part'}), keyHint('Shift+Space'));
+  ui.fixExample = button('How to say it: the whole sentence (E)', () => sayFix(), icon('speaker', 'sm'), 'All', keyHint('E'));
+  ui.fixGreen = button('How to say it: only the words in green (Shift+E)', () => sayFix(true), icon('speaker', 'sm'), h('span', {class: 'line', text: 'That part'}), keyHint('Shift+E'));
+  const group = (name, ...buttons) => h('div', {class: 'fix-hear', role: 'group', 'aria-label': name}, h('span', {text: name}), ...buttons);
+  ui.fixSaid = group('What you said', ui.fixListen, ui.fixWrong);
+  ui.fixWell = group('How to say it', ui.fixExample, ui.fixGreen);
   ui.fixDelete = button('Cut out what is not in the text (Delete)', deleteFix, icon('trash', 'sm'), ui.fixDeleteText = h('span', {}), keyHint('Del'));
   const record = button('Say it again (R)', () => pressRecord(current), icon('mic', 'sm'), 'Record', keyHint('R'));
   record.classList.add('primary');
   for (const el of [ui.fixBack, ui.fixNext]) el.classList.add('icon');
-  ui.fixBar = h('div', {class: 'fix-bar'}, ui.fixSays, h('div', {}, ui.fixListen, ui.fixWrong, ui.fixExample, ui.fixGreen),
+  ui.fixBar = h('div', {class: 'fix-bar'}, ui.fixSays, ui.fixChoice, h('div', {}, ui.fixSaid, ui.fixWell),
     h('div', {}, ui.fixBack, ui.fixAt, ui.fixNext, ui.fixDelete, record, h('span', {class: 'spacer'}), button('Back to the scene (Esc)', backToScene, 'Close', keyHint('Esc'))));
   prompter.el.append(ui.promptBar, ui.fixBar);
   prompter.read = new Range();
@@ -9356,18 +10136,22 @@ function stepPrompter(name, by) {
 function moveText(lines) {
   const {parts, goal} = prompter, letters = parts.reduce((n, [start, end]) => n + end - start, 0);
   const by = lines * letters * promptLine() / ui.promptText.offsetHeight;
-  if (goal === null) prompter.at += by;
-  else setGoal(clamp(goal + by, parts[0][0], parts.at(-1)[1]));   // the next word is looked for around there
+  if (goal === null) { prompter.at += by; return; }
+  setGoal(clamp(goal + by, parts[0][0], parts.at(-1)[1]));   // the next word is looked for around there
+  prompter.top = promptTop();
+  follow.guess = false;
 }
 // Where the words said are; null: the text moves at the narrator's pace. What was read
-// is greyed, in the browsers that can (`::highlight(read)`).
-function setGoal(goal) {
+// is greyed, in the browsers that can (`::highlight(read)`). `at`: shown as read up to
+// there, a little further on (`promptTick`).
+function setGoal(goal, at = goal) {
   const {read} = prompter, turned = (goal === null) !== (prompter.goal === null);
   prompter.goal = goal;
   if (goal !== null) {
-    prompter.at = goal;
+    if (at === goal) prompter.still = 0;
+    prompter.at = at;
     read.setStart(ui.promptText, 0);
-    read.setEnd(...letterPlace(goal));
+    read.setEnd(...letterPlace(at));
   }
   if (CSS.highlights) CSS.highlights.set('read', new Highlight(...goal === null ? [] : [read]));
   if (turned) paintPrompter();
@@ -9378,7 +10162,10 @@ function paintPrompter() {
   ui.promptWaits.classList.toggle('active', prompter.waits);
   ui.promptWaits.setAttribute('aria-pressed', prompter.waits);
   prompter.el.classList.toggle('taking', prompter.live && !prompter.reading);
-  prompter.el.classList.toggle('fixing', !!prompter.fix && recorder.phase === 'idle');
+  prompter.el.classList.toggle('followed', prompter.goal !== null);
+  const fixing = !!prompter.fix && recorder.phase === 'idle';
+  prompter.el.classList.toggle('fixing', fixing);
+  prompter.el.classList.toggle('choosing', fixing && ui.fixSaid.hidden);
   ui.promptAlone.hidden = !prompter.reading;
   for (const el of [ui.promptPaced, ui.promptWaits]) el.hidden = prompter.goal !== null;
   placePopup(prompter);
@@ -9405,12 +10192,13 @@ function openPrompter(span) {
   const {text} = current, sentences = sentencesOf(text).slice(...(span || [])), [from] = sentences[0], to = sentences.at(-1)[1];
   const parts = paragraphsOf(text).map(([start, end]) => [Math.max(start, from), Math.min(end, to)]).filter(([start, end]) => start < end);
   const pace = parseFloat(prefs.get(paceKey(), '')) || (jobCharBased() ? PACE_USUAL_LETTERS : PACE_USUAL);
-  const line = (taking() || prompter.reading) && followOn() && followKept() && !follow.error ? parts.flatMap(([start, end]) => spokenWords(text.slice(start, end), start)) : [];
+  const line = (taking() || prompter.reading) && followOn() && followKept() && !follow.error ? parts.flatMap(([start, end]) => spokenWords(text.slice(start, end), start, followLanguage())) : [];
   if (line.length) startFollow();
   const {now} = recorder, again = now && isAgain(now) && !now.was.slice(...span).includes(true);
   Object.assign(prompter, {open: true, live: false, at: from, top: 0, parts, line, pace, last: performance.now(),
                            hint: !again ? '' : hasKey() ? 'All of it, or only the words to fix' : 'Whole sentences: each takes the place of the old one'});
-  ui.promptText.replaceChildren(...parts.map(([start, end]) => h('div', {}, ...lineNodes(current, start, end, prompter.fix?.marks, 'to-say'))));
+  const marks = taking() ? [] : prompter.fix?.marks;   // to be read, it is only the line
+  ui.promptText.replaceChildren(...parts.map(([start, end]) => h('div', {}, ...lineNodes(current, start, end, marks, 'to-say'))));
   for (const el of canSayExamples() ? ui.promptText.querySelectorAll('.to-say') : [])
     Object.assign(el, {title: 'Click to hear how it is said', onclick: () => sayExample(el.textContent)}).dataset.say = el.textContent;
   setGoal(line.length ? from : null);
@@ -9421,7 +10209,7 @@ function openPrompter(span) {
   prompter.raf = requestAnimationFrame(promptTick);
 }
 function closePrompter() {
-  if (!prompter.open) return;
+  if (!prompter.open && !prompter.fix) return;
   if (prompter.reading) {   // its microphone too
     recorder.attempt++;
     cleanupRecorder();
@@ -9449,16 +10237,22 @@ async function readAlone() {
 }
 // The mistakes in these sentences (`toFix`), one by one.
 function openFixes(scene, list) {
-  const sentences = sceneSentences(scene);
+  if (!list.length) return;   // answered, or being said again
+  const sentences = sceneSentences(scene) || [];
   prompter.fix = {list: list.map(k => ({k, heard: sentences[k]})), at: 0};
   showFix(0);
+}
+// The version to choose in the one shown, if there is one, and the sentences shown, [from, to).
+function fixChoice() {
+  const {list, at} = prompter.fix, {k} = list[at], choice = !saidAgain(current, k) && choiceAt(current, k);
+  return {choice, span: choice ? placeOfChoice(current, choice) : [k, k + 1]};
 }
 // One of them, waiting; past the last one it closes.
 function showFix(at) {
   const {fix} = prompter;
   stopPlayback();
   if (!fix.list[at]) { backToScene(); return; }
-  Object.assign(fix, {at, shown: null});
+  Object.assign(fix, {at, shown: null, heard: null});
   drawFix();
   drawRecorder();
   wantExamples(example.wanted);   // and its sentence
@@ -9466,30 +10260,31 @@ function showFix(at) {
 // As it is by now. One said again is not known until its take is in its place.
 function drawFix() {
   if (!current.clips.length) { backToScene(); return; }   // undone, all of it
-  const {fix} = prompter, step = fix.list[fix.at], {k} = step, charBased = jobCharBased();
+  const {fix} = prompter, step = fix.list[fix.at], {k} = step, charBased = jobCharBased(), {choice, span} = fixChoice();
   const sentences = !saidAgain(current, k) && sceneSentences(current);
   if (sentences) step.heard = sentences[k];
-  const {ops = [], toRead} = step.heard || {}, changes = changesIn(ops, charBased);
-  const none = !step.heard ? 'Said again. Being checked…' : toRead ? 'Not recorded now.' : 'Heard as written now.';
-  const shown = changes.map(({missed, heard}) => missed + '|' + heard).join('\n') || none;
+  const {ops = [], toRead} = !choice && step.heard || {}, changes = changesIn(ops, charBased);
+  const none = choice ? '' : !step.heard ? 'Said again. Being checked…' : toRead ? 'Not recorded now.' : 'Heard as written now.';
+  const shown = choice ? knownWays(current, choice) || choice : changes.map(({missed, heard}) => missed + '|' + heard).join('\n') || none;
   if (fix.shown === shown) return;
-  const [start, end] = sentencesOf(current.text)[k], sentence = current.text.slice(start, end), marks = missedSpans(sentence, ops, charBased);
+  const all = sentencesOf(current.text), [start, end] = [all[span[0]][0], all[span[1] - 1][1]], sentence = current.text.slice(start, end), marks = missedSpans(sentence, ops, charBased);
   const spans = wordSpans(sentence, charBased), placed = ops.reduce((n, op) => n + lineWords(op), 0) === spans.length;
   Object.assign(fix, {shown, marks: marks.map(([a, b]) => [start + a, start + b]), say: [...marks.map(mark => sentence.slice(...mark)), sentence]});
   ui.fixSays.textContent = !changes.length ? none : placed ? '' : 'A word of it was heard as another one.';
+  ui.fixChoice.replaceChildren(...choice ? [choiceBox(current, choice, true)] : []);
+  ui.fixSaid.hidden = !!choice;
   ui.fixWrong.hidden = !changes.length;
-  const red = changes.some(({heard}) => heard), extra = tooMany(changes);
-  ui.fixWrongText.className = red ? 'yours' : '';
-  ui.fixWrongText.textContent = red ? 'Red words' : 'That part';
-  ui.fixExample.hidden = !canSayExamples();
+  const extra = tooMany(changes);
+  ui.fixWrongText.className = changes.some(({heard}) => heard) ? 'yours' : '';
+  ui.fixWell.hidden = !canSayExamples();
   ui.fixExample.dataset.say = sentence;
-  ui.fixGreen.hidden = !canSayExamples() || !marks.length;
+  ui.fixGreen.hidden = !marks.length;
   ui.fixDelete.hidden = !extra.length;
   ui.fixDeleteText.textContent = 'Delete ' + extra.map(({heard}) => firstWords(heard)).join(' and ');
   ui.fixAt.textContent = fix.at + 1 + ' of ' + fix.list.length;
   ui.fixBack.disabled = !fix.at;
   ui.fixNext.disabled = fix.at === fix.list.length - 1;
-  openPrompter([k, k + 1]);
+  openPrompter(span);
   // What was heard, in red, after the words it stands for. The last first: each puts more letters before the next ones' places.
   if (placed) for (const [j, {heard, words}] of [...changes.entries()].reverse()) {
     if (!heard) continue;
@@ -9563,22 +10358,26 @@ function hearWrong(j) {
 // The words in red that stand for none of the line's go.
 const deleteFix = () => cutWords(current, tooMany(fixNow().changes));
 // How far up the text goes, in px: evenly through each paragraph to the top of
-// the next, and its last line stays. Where the words are followed, by the line the
-// last one is in: under the top one, and up to its place as it is read.
+// the next, and its last line stays. Where the words are followed, by the line the last
+// one is in: one line stays in sight above it, for a sentence begun again, or less in a
+// popup too small for that, and it goes up to its place as it is read.
 function promptTop() {
   const {parts, at, goal, read} = prompter, els = ui.promptText.children, k = Math.max(0, parts.findLastIndex(([start]) => start <= at));
   if (!els.length) return 0;
   if (goal !== null) {
     const last = [...read.getClientRects()].at(-1), all = ui.promptText.getBoundingClientRect(), line = promptLine();
     if (!last) return 0;   // no word yet
-    const along = (last.right - all.left - PROMPT_PAD) / (all.width - 2 * PROMPT_PAD);
-    return Math.max(0, Math.floor(((last.top + last.bottom) / 2 - all.top) / line) - 1 + along) * line;
+    const over = els[k + 1] && !prompter.line.some(([, , end]) => end > at && end <= parts[k][1]);   // the paragraph: on to the next one
+    const along = over ? 1 : (last.right - all.left - PROMPT_PAD) / (all.width - 2 * PROMPT_PAD);
+    const above = clamp(ui.promptText.parentNode.offsetHeight / line - PROMPT_LINES + 1, over ? -1 : 0, 1);
+    return Math.max(0, Math.floor(((last.top + last.bottom) / 2 - all.top) / line) - 1 - above + along) * line;
   }
   const [start, end] = parts[k], top = els[k].offsetTop, next = els[k + 1] ? els[k + 1].offsetTop : top + els[k].offsetHeight;
   return Math.min(top - els[0].offsetTop + (next - top) * Math.min(1, (at - start) / (end - start)),
                   ui.promptText.offsetHeight - promptLine());
 }
-const GLIDE = 0.25;   // s: how softly the text goes where the words said are
+const GLIDE = 0.5, GLIDE_FAR = 0.15;   // s: how softly the text goes where the words said are, and where he is reading already: over a line back, or three on
+const STILL = 0.3;   // s of voice with no new word heard
 function promptTick(now) {
   prompter.raf = requestAnimationFrame(promptTick);
   const dt = Math.min(0.1, Math.max(0, (now - prompter.last) / 1000)), {parts, goal} = prompter;
@@ -9590,8 +10389,12 @@ function promptTick(now) {
   }
   const waiting = live && (prompter.waits || goal !== null) && recorder.talking === false;
   if (goal === null && live && !waiting) prompter.at += prompter.pace * prompter.speed / 100 * dt;
+  // The voice goes on and nothing new is heard: a name it does not know, mostly. Over that one word at the narrator's pace.
+  const next = goal !== null && live && recorder.talking && prompter.line.find(([, , end]) => end > goal);
+  if (next && (prompter.still += dt) > STILL && !next[3] && prompter.at < next[2]) setGoal(goal, Math.min(next[2], prompter.at + prompter.pace * dt));
   if (parts.length) prompter.at = clamp(prompter.at, parts[0][0], parts.at(-1)[1]);
-  prompter.top += (promptTop() - prompter.top) * (goal === null ? 1 : 1 - Math.exp(-dt / GLIDE));
+  const by = promptTop() - prompter.top;
+  prompter.top += by * (goal === null ? 1 : 1 - Math.exp(-dt / (by < -promptLine() || by > 3 * promptLine() ? GLIDE_FAR : GLIDE)));
   ui.promptText.style.transform = 'translateY(' + -prompter.top + 'px)';
   const says = [prompter.reading && 'Not recording', waiting ? 'Waiting for your voice' : prompter.hint || followSays()].filter(Boolean).join(' · ');   // and why the text stands still
   if (ui.promptState.textContent !== says) ui.promptState.textContent = says;
@@ -9648,9 +10451,10 @@ const SHORTCUTS = [
   [['↑'], ['↓'], 'Teleprompter: the text faster / slower'], [['←'], ['→'], 'Teleprompter: the text a line back / on'],
   [['V'], null, 'Teleprompter: the text waits for my voice, or not'],
   [['←'], ['→'], 'While fixing mistakes: the one before / the next'],
-  [['E'], null, 'While fixing mistakes: the sentence in the example voice'],
-  [['Shift', 'Space'], null, 'While fixing mistakes: only the words in red, as you said them'],
-  [['Shift', 'E'], null, 'While fixing mistakes: only the words in green, in the example voice'],
+  [['Space'], ['Shift', 'Space'], 'While fixing mistakes: what you said, all of it / only that part'],
+  [['E'], ['Shift', 'E'], 'While fixing mistakes: how to say it, all of it / only that part'],
+  [['1'], ['2'], 'While choosing a version: hear the first / the second, and so on'],
+  [['Enter'], null, 'While choosing a version: take the one you heard last'],
   [['Del'], null, 'While fixing mistakes: cut out words that are not in the text'],
   [['S'], null, 'Split at the playhead, or around the selection'],
   [['Del'], null, 'Delete the selection, the selected clip, or the red words or “said twice?” clicked'],
@@ -9699,11 +10503,14 @@ function onKey(event) {
   if (ctrl && (key === 'y' || key === 'Y')) { event.preventDefault(); redo(scene); return; }
   if (ctrl || event.altKey) return;
   // A mistake waiting on the teleprompter has the keys, and Enter its buttons. With
-  // Shift, what is heard is only what went wrong.
+  // Shift, what is heard is only what went wrong. Where there is a version to choose,
+  // its number hears it and Enter takes the last one heard.
   if (prompter.fix && recorder.phase === 'idle') {
-    const {shiftKey} = event;
-    const does = {' ': () => shiftKey ? hearWrong() : hearFix(), e: () => sayFix(shiftKey), r: () => pressRecord(scene), delete: deleteFix, backspace: deleteFix,
-                  arrowleft: () => stepFix(-1), arrowright: () => stepFix(1), '?': openKeys}[key.toLowerCase()];
+    const {shiftKey} = event, {choice} = fixChoice(), ways = choice && knownWays(scene, choice) || [], last = ways.find(({key}) => key === prompter.fix.heard);
+    const hears = way => way && way.heard && (() => hearWay(way)), pick = key === 'Enter' ? !event.target.closest('button') && last && (() => chooseWay(scene, choice, last).catch(say)) : hears(ways[key - 1]);
+    const does = pick || (choice ? {' ': hears(last || ways[0])}
+      : {' ': () => shiftKey ? hearWrong() : hearFix(), delete: deleteFix, backspace: deleteFix})[key.toLowerCase()] ||
+      {e: () => sayFix(shiftKey), r: () => pressRecord(scene), arrowleft: () => stepFix(-1), arrowright: () => stepFix(1), '?': openKeys}[key.toLowerCase()];
     if (!does) return;
     event.preventDefault();
     if (document.activeElement) document.activeElement.blur();
@@ -9937,6 +10744,8 @@ async function resumeSession() {
     const clips = from.clips || [], restored = list => list.filter(c => sources.has(c.src)).map(c => ({...c, id: newClipId()}));
     const lost = clips.some(c => !sources.has(c.src));
     scene.clips = restored(clips);
+    scene.choices = (from.choices || []).map(one => ({...one, takes: restored(one.takes)})).filter(({takes}) => takes.length);
+    Object.assign(scene, withClips(scene));
     if (from.waiting && !lost) scene.view.waiting = {clips: scene.clips, before: restored(from.waiting.before),
                                                      takes: from.waiting.takes.map(([take, whole]) => [take, ...restored([whole])])};
     scene.transcript = lost ? '' : (from.transcript || '');
